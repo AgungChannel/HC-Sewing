@@ -867,19 +867,74 @@
     let memoryDbFallback = null;
 
     /**
-     * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS)
+     * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS & Anti-Multi-Akun)
+     * - Operasi baca menggunakan GET (bebas preflight CORS & sangat stabil di redirect GAS)
+     * - Operasi tulis menggunakan POST text/plain dengan credentials: 'omit'
      */
-    async function callGasApi(action, payload = {}) {
-      const response = await fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload }),
-        redirect: 'follow'
-      });
+    async function callGasApi(action, payload = {}, method = 'POST') {
+      const baseUrl = GAS_API_URL.trim();
+      if (!baseUrl) {
+        throw new Error('GAS_API_URL belum diisi.');
+      }
+
+      let response;
+      try {
+        if (method === 'GET') {
+          const params = new URLSearchParams();
+          params.set('action', action);
+          Object.keys(payload || {}).forEach((k) => {
+            if (payload[k] !== undefined && payload[k] !== null) {
+              params.set(k, String(payload[k]));
+            }
+          });
+          // Timestamp agar browser & cache tidak menyajikan data lama
+          params.set('_t', String(Date.now()));
+          const sep = baseUrl.includes('?') ? '&' : '?';
+
+          response = await fetch(`${baseUrl}${sep}${params.toString()}`, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+        } else {
+          response = await fetch(baseUrl, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, payload }),
+            redirect: 'follow'
+          });
+        }
+      } catch (networkErr) {
+        throw new Error(
+          'Tidak dapat menjangkau Google Apps Script (CORS / Jaringan). ' +
+          'Pastikan: (1) Code.gs sudah di-Deploy ulang sebagai New Version dengan Who has access = Anyone, ' +
+          '(2) sw.js versi terbaru sudah diupload, (3) URL GAS_API_URL benar.'
+        );
+      }
+
       if (!response.ok) {
         throw new Error(`Server error (HTTP ${response.status}) saat menghubungi Google Sheets.`);
       }
-      const res = await response.json();
+
+      const text = await response.text();
+      if (!text || text.trim().startsWith('<')) {
+        throw new Error(
+          'Google Apps Script mengirim halaman HTML (bukan JSON). ' +
+          'Biasanya terjadi karena akses Web App belum "Anyone" (minta login Google) atau Code.gs belum di-Deploy versi terbaru.'
+        );
+      }
+
+      let res;
+      try {
+        res = JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error('Respons dari Google Sheets bukan format JSON valid.');
+      }
+
       if (res && res.error) {
         throw new Error(res.error);
       }
@@ -993,7 +1048,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getInitialData();
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getInitialData');
+        if (IS_VERCEL_API) return callGasApi('getInitialData', {}, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1040,7 +1095,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getLineData(lineName);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getLineData', { lineName });
+        if (IS_VERCEL_API) return callGasApi('getLineData', { lineName }, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1076,7 +1131,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).lookupEmployeeById(cleanId, currentLine);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('lookupEmployeeById', { noId: cleanId, currentLine });
+        if (IS_VERCEL_API) return callGasApi('lookupEmployeeById', { noId: cleanId, currentLine }, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1102,7 +1157,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveLineCheck(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('saveLineCheck', payload);
+        if (IS_VERCEL_API) return callGasApi('saveLineCheck', payload, 'POST');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1188,7 +1243,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).approveByApm(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('approveByApm', payload);
+        if (IS_VERCEL_API) return callGasApi('approveByApm', payload, 'POST');
 
         return new Promise((resolve, reject) => {
           setTimeout(async () => {
@@ -1225,7 +1280,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getHrReportData();
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getHrReportData');
+        if (IS_VERCEL_API) return callGasApi('getHrReportData', {}, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1265,7 +1320,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).importMasterData(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('importMasterData', payload);
+        if (IS_VERCEL_API) return callGasApi('importMasterData', payload, 'POST');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1498,7 +1553,9 @@
           }
 
           if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+              .then((reg) => reg.update().catch(() => {}))
+              .catch(() => {});
           }
         }
 
@@ -3334,12 +3391,31 @@
         onConfirm: async () => {
           showLoading(true, 'Menyimpan database Sewing Operator...');
           try {
-            const res = await ApiService.importMasterData({
-              effectiveDate: effDate,
-              mode: mode,
-              rows: appState.pendingImportRows
-            });
+            const allRows = appState.pendingImportRows;
+            const CHUNK_SIZE = 800;
+            let lastRes = null;
 
+            if (allRows.length <= CHUNK_SIZE) {
+              lastRes = await ApiService.importMasterData({
+                effectiveDate: effDate,
+                mode: mode,
+                rows: allRows
+              });
+            } else {
+              const totalChunks = Math.ceil(allRows.length / CHUNK_SIZE);
+              for (let c = 0; c < totalChunks; c++) {
+                const start = c * CHUNK_SIZE;
+                const chunkRows = allRows.slice(start, start + CHUNK_SIZE);
+                showLoading(true, `Menyimpan data batch ${c + 1} / ${totalChunks} (${Math.min(start + CHUNK_SIZE, allRows.length)} / ${allRows.length})...`);
+                lastRes = await ApiService.importMasterData({
+                  effectiveDate: effDate,
+                  mode: c === 0 ? mode : 'APPEND',
+                  rows: chunkRows
+                });
+              }
+            }
+
+            const res = lastRes;
             cancelImportPreview();
             appState.effectiveDate = res.initialData.effectiveDate;
             appState.lines = res.initialData.lines;
@@ -3361,7 +3437,7 @@
 
             renderHrReport();
             renderApmSummary();
-            showToast(res.message, 'success');
+            showToast(`Berhasil menyimpan ${allRows.length} data Sewing Operator ke database!`, 'success');
           } catch (err) {
             showToast('Gagal menyimpan import: ' + (err.message || err), 'error');
           } finally {
