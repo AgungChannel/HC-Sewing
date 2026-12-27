@@ -1,0 +1,3375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Aplikasi HC Sewing</title>
+
+  <!-- Meta Tag PWA Full Screen untuk Android & iPhone (iOS Safari) -->
+  <meta name="application-name" content="HC Sewing">
+  <meta name="theme-color" content="#0F2537">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HC Sewing">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Ikon Aplikasi Hop Lun (Android, iPhone Home Screen & Favicon) -->
+  <link id="pwaFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23E09AC2'/%3E%3Cg fill='none' stroke='%23F4E729' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 23 L23 50 M35 21 L36 50 M23 36 L35 35'/%3E%3Cpath d='M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38'/%3E%3Cpath d='M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43'/%3E%3Cpath d='M29 59 L29 75 L39 75'/%3E%3Cpath d='M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57'/%3E%3Cpath d='M63 77 L64 60 L75 76 L76 56'/%3E%3C/g%3E%3C/svg%3E">
+  <link id="pwaAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F2537'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23E09AC2'/%3E%3Cg fill='none' stroke='%23F4E729' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 28 L28 50 M38 27 L39 50 M28 39 L38 38'/%3E%3Cpath d='M54 30 C45 29 43 37 44 43 C45 49 52 51 56 46 C59 42 57 36 52 37 C48 38 47 43 51 44 C53 44 53 41 51 41'/%3E%3Cpath d='M64 27 L63 53 M64 33 C72 32 75 39 69 43 C67 45 64 45 63 45'/%3E%3Cpath d='M33 57 L33 70 L41 70'/%3E%3Cpath d='M45 55 C45 65 48 72 51 71 C54 70 55 63 55 55'/%3E%3Cpath d='M61 72 L62 58 L71 71 L72 55'/%3E%3C/g%3E%3C/svg%3E">
+
+  <!-- Font Inter untuk keterbacaan optimal di desktop & mobile -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Library SheetJS untuk Export & Import Excel (.xlsb / .xlsx / .csv) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Library jsPDF & AutoTable untuk Download PDF Langsung -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0F2537',
+              800: '#16354F',
+              700: '#1E4668',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Styling Khusus Cetak / Save to PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #000000 !important;
+        padding: 4px 6px !important;
+      }
+      .print-table th {
+        background-color: #0F2537 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* Animasi Loader */
+    .spinner {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #0F2537;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Optimasi Sentuhan & Full Screen Safe-Area PWA untuk Android & iPhone */
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+      min-height: 100dvh;
+    }
+    button, a, select, input {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
+
+  <!-- ==================== LOADING OVERLAY ==================== -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white px-6 py-4 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-3.5">
+      <div class="spinner"></div>
+      <span id="loadingText" class="text-sm font-semibold text-slate-700">Memuat data...</span>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none no-print"></div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+      <div class="p-5 sm:p-6">
+        <div class="flex items-start gap-3.5">
+          <div id="confirmIconWrap" class="w-10 h-10 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 text-lg">
+            ✓
+          </div>
+          <div class="flex-1">
+            <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+          Batal
+        </button>
+        <button type="button" id="confirmOkBtn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 shadow-sm transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU FORMULIR HC SEWING ==================== -->
+  <div id="formPreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">Pratinjau Formulir Resmi HC Sewing</h3>
+          <p class="text-xs text-slate-300">Siap diunduh langsung ke PDF atau Excel (.xlsx)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportLineExcel(appState.lastPreviewSource)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+            Excel (.xlsx)
+          </button>
+          <button type="button" onclick="downloadLinePdf(appState.lastPreviewSource)" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm">
+            Download PDF
+          </button>
+          <button type="button" onclick="closeFormPreview()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="formPreviewBody" class="p-4 sm:p-6 overflow-y-auto bg-white text-slate-900 text-xs sm:text-sm">
+        <!-- Konten pratinjau formulir dirender via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH KARYAWAN DI LUAR LINE ==================== -->
+  <div id="addEmployeeModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">Tambah Karyawan ke Line <span id="addModalLineName" class="text-amber-300"></span></h3>
+          <p class="text-xs text-indigo-200 mt-0.5">Ketik NO ID untuk mencari otomatis dari master, lalu isi Remark tambahan.</p>
+        </div>
+        <button type="button" onclick="closeAddEmployeeModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Input NO ID + Tombol Cari -->
+        <div>
+          <label for="addNoId" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            NO ID Karyawan <span class="text-rose-500">*</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="addNoId" placeholder="Contoh: SR270001"
+              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); lookupExtraEmployee(); }"
+              oninput="resetLookupState()"
+              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono font-bold uppercase text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+            <button type="button" id="btnLookupId" onclick="lookupExtraEmployee()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shrink-0 shadow-sm">
+              Cari ID
+            </button>
+          </div>
+          <!-- Hasil Pencarian NO ID -->
+          <div id="lookupStatusBox" class="hidden mt-2 px-3 py-2 rounded-xl text-xs font-medium"></div>
+        </div>
+
+        <!-- Input Nama Karyawan -->
+        <div>
+          <label for="addNama" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            Nama Lengkap Karyawan <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="addNama" placeholder="Otomatis terisi jika ditemukan, atau ketik manual..."
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold uppercase text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <!-- Input Remark Tambahan -->
+        <div>
+          <label for="addRemark" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            Keterangan / Remark Tambahan <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="addRemark" placeholder="Contoh: Perbantuan dari Line M-A02(BR) / Pindah Line..."
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+          <div id="addQuickRemarkChips" class="flex flex-wrap gap-1.5 mt-2">
+            <!-- Tombol cepat Remark tambahan dirender via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeAddEmployeeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+          Batal
+        </button>
+        <button type="button" id="btnConfirmAddEmp" onclick="confirmAddExtraEmployee()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+          + Tambahkan ke Line
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PASSWORD MENU REPORT HR ==================== -->
+  <div id="hrPasswordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-base">🔒</span>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Akses Khusus HR</h3>
+            <p class="text-[11px] text-slate-300">Masukkan password untuk membuka Report HR</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeHrPasswordModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div>
+          <label for="hrPasswordInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            Password HR
+          </label>
+          <div class="relative">
+            <input type="password" id="hrPasswordInput" autocomplete="off" placeholder="Masukkan password HR..."
+              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); submitHrPassword(); }"
+              oninput="document.getElementById('hrPasswordError').classList.add('hidden')"
+              class="w-full border border-slate-300 rounded-xl pl-3.5 pr-12 py-2.5 text-base sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-navy-900 outline-none">
+            <button type="button" onclick="toggleHrPasswordVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800">
+              <span id="hrPwdToggleText">Lihat</span>
+            </button>
+          </div>
+          <p id="hrPasswordError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">
+            Password salah. Silakan coba lagi.
+          </p>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeHrPasswordModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+          Batal
+        </button>
+        <button type="button" onclick="submitHrPassword()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-navy-900 hover:bg-navy-800 shadow-sm transition">
+          Buka Menu HR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER NAVIGASI ==================== -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 safe-top no-print">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo Resmi Hop Lun (Inline SVG Vektor Tajam) -->
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full shadow-md shrink-0 ring-2 ring-white/25 overflow-hidden bg-[#E09AC2]">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Hop Lun">
+            <circle cx="50" cy="50" r="50" fill="#E09AC2" />
+            <g fill="none" stroke="#F4E729" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+              <!-- H -->
+              <path d="M23 23 L23 50 M35 21 L36 50 M23 36 L35 35" />
+              <!-- O Spiral -->
+              <path d="M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38" />
+              <!-- P -->
+              <path d="M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43" />
+              <!-- L -->
+              <path d="M29 59 L29 75 L39 75" />
+              <!-- U -->
+              <path d="M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57" />
+              <!-- N -->
+              <path d="M63 77 L64 60 L75 76 L76 56" />
+            </g>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight truncate">APLIKASI HC SEWING</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5 truncate">
+            Effective per <span id="headerEffDate" class="font-semibold text-amber-300">-</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Tombol Install PWA (Muncul otomatis di perangkat yang mendukung) -->
+        <button type="button" id="btnInstallPwa" onclick="promptInstallPwa()" class="hidden px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 text-xs font-extrabold shadow-sm transition">
+          + Install App
+        </button>
+
+        <!-- Tab Navigasi Desktop & Tablet -->
+        <nav class="hidden md:flex bg-slate-900/50 p-1 rounded-xl border border-white/10">
+          <button type="button" id="tabSpv" onclick="switchTab('SPV')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition">
+            1. Cek Data (Line Spv)
+          </button>
+          <button type="button" id="tabApm" onclick="switchTab('APM')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition">
+            2. Approval (APM)
+          </button>
+          <button type="button" id="tabHr" onclick="switchTab('HR')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition flex items-center gap-1.5">
+            <span>3. Report HR</span>
+            <span id="desktopHrLockIcon" class="text-[11px]">🔒</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5 pb-24 md:pb-12 no-print">
+
+    <!-- ==================== TAB 1: PENGECEKAN LINE SPV ==================== -->
+    <section id="viewSpv" class="space-y-4">
+
+      <!-- Panel Pilih Line & Status Approval -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-4">
+            <label for="lineSelector" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+              Pilih Section / Line yang Anda Pegang
+            </label>
+            <select id="lineSelector" onchange="loadSelectedLine()" class="w-full border border-slate-300 bg-slate-50 hover:bg-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-navy-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+              <option value="">-- Pilih Section / Line --</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm">
+              <div>
+                <span class="text-slate-500">Line Spv:</span>
+                <span id="badgeSpv" class="ml-1 font-bold text-slate-700">-</span>
+              </div>
+              <span class="hidden sm:inline text-slate-300">|</span>
+              <div>
+                <span class="text-slate-500">APM:</span>
+                <span id="badgeApm" class="ml-1 font-bold text-slate-700">-</span>
+              </div>
+            </div>
+            <div id="printButtonsWrap" class="hidden flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openFormPreview('SPV')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                Lihat Form
+              </button>
+              <button type="button" onclick="exportLineExcel('SPV')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-xs">
+                Excel (.xlsx)
+              </button>
+              <button type="button" onclick="downloadLinePdf('SPV')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shadow-xs">
+                Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State jika belum memilih Line -->
+      <div id="emptyLineState" class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+          ☰
+        </div>
+        <h2 class="text-base font-bold text-slate-800">Pilih Line Terlebih Dahulu</h2>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          Silakan pilih kode Line pada menu di atas (contoh: <b>M-A01(BR)</b>) untuk mulai mengecek daftar karyawan, mengisi remark, dan melakukan approval.
+        </p>
+      </div>
+
+      <!-- Area Kerja Pengecekan Line -->
+      <div id="lineWorkspace" class="hidden space-y-4">
+
+        <!-- Kartu Statistik + Progress Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total HC</div>
+              <div id="statTotal" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Di Line (Sesuai)</div>
+              <div id="statSesuai" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
+            </div>
+            <div class="bg-rose-50 p-3 rounded-xl border border-rose-200/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-rose-700">Tidak di Line</div>
+              <div id="statTidak" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</div>
+            </div>
+            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Tambahan</div>
+              <div id="statTambahan" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-amber-50 p-3 rounded-xl border border-amber-200/80">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Belum Dicek</div>
+              <div id="statBelum" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Pengecekan -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
+              <span>Progres Pengecekan</span>
+              <span id="progressLabel">0% (0 / 0)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Terkunci (Jika sudah Final Approve oleh APM) -->
+        <div id="lockedBanner" class="hidden bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3.5 rounded-2xl text-sm flex items-start gap-3">
+          <span class="text-base leading-none mt-0.5">🔒</span>
+          <div>
+            <b>Data Terkunci (Final Approved)</b> — Line ini telah disetujui oleh <b>Line Spv</b> dan <b>APM</b>. Anda tetap dapat meninjau atau mencetak formulir laporan.
+          </div>
+        </div>
+
+        <!-- Toolbar Pencarian, Filter & Aksi Cepat -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <input type="text" id="searchInput" oninput="renderEmployeeList()" placeholder="Cari No ID atau Nama karyawan..." class="w-full sm:flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <select id="filterStatus" onchange="renderEmployeeList()" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Status</option>
+              <option value="BELUM">Belum Dicek</option>
+              <option value="SESUAI">Di Line (Sesuai)</option>
+              <option value="TIDAK">Tidak di Line</option>
+              <option value="TAMBAHAN">Karyawan Tambahan</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+            <button type="button" id="btnAddEmployee" onclick="openAddEmployeeModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap">
+              + Tambah Karyawan
+            </button>
+            <button type="button" id="btnMarkAll" onclick="markAllSesuai()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+              ✓ Tandai Semua "Di Line"
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Karyawan (Responsif: Tabel di Desktop, Kartu Rapi di Mobile) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Header Kolom Khusus Desktop -->
+          <div class="hidden md:grid md:grid-cols-12 bg-navy-900 text-white text-xs font-bold uppercase tracking-wider px-4 py-3.5 gap-3 items-center">
+            <div class="col-span-1 text-center">No</div>
+            <div class="col-span-2">No ID</div>
+            <div class="col-span-3">Nama Karyawan</div>
+            <div class="col-span-3 text-center">Status di Line</div>
+            <div class="col-span-3">Remark (Tidak di Line / Tambahan)</div>
+          </div>
+
+          <!-- Container Baris Karyawan -->
+          <div id="employeeListContainer" class="divide-y divide-slate-200">
+            <!-- Dirender via JS -->
+          </div>
+        </div>
+
+        <!-- Panel Simpan Draft & Approval Line Spv -->
+        <div id="spvApprovalPanel" class="bg-white rounded-2xl border-2 border-navy-900/15 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Persetujuan (Approve) Line Spv</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Pastikan semua karyawan sudah dicek. Jika ada yang berstatus <b>Tidak di Line</b>, kolom <b>Remark</b> wajib diisi.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-5">
+              <label for="inputSpvName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Nama Lengkap Line Spv <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="inputSpvName" placeholder="Contoh: Budi Santoso" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div class="md:col-span-7 flex flex-col sm:flex-row gap-2.5 sm:justify-end">
+              <button type="button" onclick="handleSaveSpv('DRAFT')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm transition">
+                Simpan Draft
+              </button>
+              <button type="button" onclick="handleSaveSpv('APPROVE_SPV')" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-sm shadow-md transition">
+                ✓ Approve (Line Spv)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DASHBOARD & APPROVAL APM ==================== -->
+    <section id="viewApm" class="hidden space-y-4">
+
+      <!-- Ringkasan Semua Line -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Rekap Pengecekan Seluruh Line</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Line yang telah di-Approve oleh Line Spv dapat langsung ditinjau dan diberi <b>Final Approval oleh APM</b>.
+            </p>
+          </div>
+          <button type="button" onclick="refreshAll(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Muat Ulang Data
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-3.5">Line</th>
+                <th class="py-3 px-3 text-center">Total HC</th>
+                <th class="py-3 px-3 text-center">Sesuai</th>
+                <th class="py-3 px-3 text-center">Tidak di Line</th>
+                <th class="py-3 px-3 text-center">Tambahan</th>
+                <th class="py-3 px-3.5">Line Spv</th>
+                <th class="py-3 px-3.5">Status APM</th>
+                <th class="py-3 px-3.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="apmSummaryBody" class="divide-y divide-slate-200 bg-white">
+              <!-- Dirender via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detail Tinjauan & Approval APM -->
+      <div id="apmDetailCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-navy-900/10 text-navy-900 text-xs font-bold mb-1">
+              TINJAUAN APM
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-900">
+              Line <span id="apmDetailLine"></span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Disetujui oleh Line Spv: <b id="apmDetailSpvInfo" class="text-slate-800">-</b>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openFormPreview('APM')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Lihat Form
+            </button>
+            <button type="button" onclick="exportLineExcel('APM')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+              Excel (.xlsx)
+            </button>
+            <button type="button" onclick="downloadLinePdf('APM')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs">
+              Download PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Khusus Karyawan Tidak di Line / Memiliki Remark -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-2">
+            Daftar Karyawan Tidak di Line &amp; Karyawan Tambahan (Dengan Remark)
+          </h4>
+          <div id="apmRemarksList" class="rounded-xl border border-slate-200 p-4 text-sm">
+            <!-- Dirender via JS -->
+          </div>
+        </div>
+
+        <!-- Form Approval APM -->
+        <div id="apmActionForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <div class="md:col-span-4">
+            <label for="inputApmName" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Nama Lengkap APM <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="inputApmName" placeholder="Masukkan nama APM" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div class="md:col-span-5">
+            <label for="inputApmNote" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Catatan APM (Opsional)
+            </label>
+            <input type="text" id="inputApmNote" placeholder="Catatan verifikasi tambahan jika perlu..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div class="md:col-span-3">
+            <button type="button" onclick="handleApmApprove()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-sm">
+              ✓ Final Approve (APM)
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner jika sudah di-Approve APM -->
+        <div id="apmAlreadyApproved" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 p-4 rounded-xl text-sm font-medium">
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: REPORT HR & IMPORT DATA (DIPROTEKSI PASSWORD) ==================== -->
+    <section id="viewHr" class="hidden space-y-5">
+
+      <!-- Bagian A: Dashboard Report HR -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Report HR — Rekapitulasi &amp; Exception HC Sewing</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Otomatis mengumpulkan seluruh karyawan <b>Tidak di Line</b> dan <b>Tambahan</b> dari semua Section/Line.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="loadHrReport(true)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Muat Ulang
+            </button>
+            <button type="button" onclick="exportHrExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Excel (.xlsx)
+            </button>
+            <button type="button" onclick="downloadHrReportPdf()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+              PDF
+            </button>
+            <button type="button" onclick="lockHrTab()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+              🔒 Kunci
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Ringkasan HR -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Total Master HC</div>
+            <div id="hrKpiTotal" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+            <div class="text-[11px] font-semibold uppercase text-emerald-700">Hadir / Di Line</div>
+            <div id="hrKpiSesuai" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 p-3.5 rounded-xl border border-rose-200">
+            <div class="text-[11px] font-semibold uppercase text-rose-700">Tidak di Line</div>
+            <div id="hrKpiTidak" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</div>
+          </div>
+          <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200">
+            <div class="text-[11px] font-semibold uppercase text-indigo-700">Karyawan Tambahan</div>
+            <div id="hrKpiTambahan" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-blue-50 p-3.5 rounded-xl border border-blue-200">
+            <div class="text-[11px] font-semibold uppercase text-blue-700">Line Final Approved</div>
+            <div id="hrKpiApproved" class="text-2xl font-extrabold text-blue-700 mt-0.5">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- Filter Tabel Exception HR -->
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between pt-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+            Daftar Exception HC (Perlu Tindak Lanjut HR)
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="hrFilterLine" onchange="renderHrExceptionTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Line</option>
+            </select>
+            <select id="hrFilterType" onchange="renderHrExceptionTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Semua Exception</option>
+              <option value="Tidak di Line">Hanya Tidak di Line</option>
+              <option value="Tambahan">Hanya Tambahan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabel Exception HR -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white text-[11px] sm:text-xs uppercase tracking-wider">
+                <th class="py-3 px-3">Line</th>
+                <th class="py-3 px-3">No ID</th>
+                <th class="py-3 px-3">Nama Karyawan</th>
+                <th class="py-3 px-3 text-center">Kategori</th>
+                <th class="py-3 px-3">Remark</th>
+                <th class="py-3 px-3">Status Approval</th>
+              </tr>
+            </thead>
+            <tbody id="hrExceptionBody" class="divide-y divide-slate-200 bg-white">
+              <!-- Dirender via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bagian B: Upload Langsung File XLSB / Excel (Tanpa Template) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="border-b border-slate-200 pb-3.5">
+          <h2 class="text-base font-extrabold text-slate-900">Upload Database Langsung (File XLSB / Excel)</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Pilih file langsung dari folder perangkat Anda (tanpa perlu template). Sistem otomatis membaca sheet <b>Attend</b>, menyaring kolom <b>NEW POSITION / TITLE</b> yang mengandung kata <b>"SEWING OPERATOR"</b>, lalu mengambil <b>NewIDNo</b>, <b>NAME</b>, dan <b>SECTION</b>.
+          </p>
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Sheet: Attend</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-bold">NEW POSITION / TITLE: mengandung "SEWING OPERATOR"</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold">Ambil: NewIDNo | NAME | SECTION</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div class="md:col-span-4">
+            <label for="importEffDate" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Effective Date Periode Baru
+            </label>
+            <input type="text" id="importEffDate" placeholder="Contoh: 26 Des 2026" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+
+          <div class="md:col-span-4">
+            <label for="importMode" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Mode Simpan Database
+            </label>
+            <select id="importMode" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold bg-white text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="REPLACE">Ganti Semua Data (Periode Baru / Reset Approval)</option>
+              <option value="APPEND">Tambahkan / Gabung ke Data yang Ada</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4">
+            <!-- Input file tersembunyi agar tombol langsung membuka folder perangkat -->
+            <input type="file" id="importFileInput" accept=".xlsb,.xlsx,.xls,.csv" onchange="handleImportFileSelect(event)" class="hidden">
+            <button type="button" onclick="triggerFolderUpload()" class="w-full px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+              <span>Pilih File dari Folder (.xlsb / .xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Info Diagnostik jika terjadi kesalahan baca sheet/kolom -->
+        <div id="importErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 leading-relaxed"></div>
+
+        <!-- Area Pratinjau Hasil Filter Sheet Attend -->
+        <div id="importPreviewArea" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="importPreviewSummary" class="text-xs sm:text-sm font-bold text-slate-800"></div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cancelImportPreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                Batal
+              </button>
+              <button type="button" onclick="confirmExecuteImport()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                ✓ Simpan ke Database
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold uppercase">
+                  <th class="py-2 px-3">NO</th>
+                  <th class="py-2 px-3">NewIDNo</th>
+                  <th class="py-2 px-3">NAME</th>
+                  <th class="py-2 px-3">SECTION (LINE)</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR KHUSUS MOBILE (ANDROID & IPHONE) ==================== -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,37,55,0.08)] safe-bottom no-print">
+    <div class="grid grid-cols-3 h-16 max-w-lg mx-auto">
+      <button type="button" id="mTabSpv" onclick="switchTab('SPV')" class="flex flex-col items-center justify-center gap-0.5 text-navy-900 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] leading-tight">Cek Line</span>
+      </button>
+
+      <button type="button" id="mTabApm" onclick="switchTab('APM')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[11px] leading-tight">Approval</span>
+      </button>
+
+      <button type="button" id="mTabHr" onclick="switchTab('HR')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="text-[11px] leading-tight">Report HR <span id="mobileHrLockIcon">🔒</span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== AREA KHUSUS CETAK / SAVE PDF ==================== -->
+  <div id="printSection" class="print-only p-4">
+    <!-- Konten cetak digenerate secara dinamis agar selalu sinkron -->
+  </div>
+
+  <!-- ==================== JAVASCRIPT APLIKASI ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI BACKEND (VERCEL / GITHUB -> GOOGLE APPS SCRIPT API)
+     * -------------------------------------------------------------------------
+     * Saat deploy ke GitHub & Vercel, tempel URL Web App GAS (/exec) di bawah:
+     * Contoh: const GAS_API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
+     * Biarkan kosong ('') jika dibuka langsung di GAS atau Mode Preview.
+     * =========================================================================
+     */
+    const GAS_API_URL = '';
+
+    const IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+    const IS_VERCEL_API = (!IS_GAS && GAS_API_URL.trim() !== '');
+    const STORAGE_KEY = 'hc_line_demo_db_v1';
+    const HR_PASSWORD = 'bonita';
+
+    // Pilihan cepat Remark agar input di HP jauh lebih cepat
+    const QUICK_REMARKS = ['Pindah Line', 'Mutasi', 'Perbantuan', 'Resign', 'Cuti', 'Sakit'];
+    const QUICK_EXTRA_REMARKS = ['Tambahan / Perbantuan', 'Pindahan dari Line Lain', 'Karyawan Baru', 'Bantu Shift'];
+
+    // State Utama Aplikasi
+    const appState = {
+      effectiveDate: '26 Des 2026',
+      lines: [],
+      summary: [],
+      currentLineData: null,
+      apmReviewData: null,
+      hrData: null,
+      hrUnlocked: false,
+      pendingImportRows: [],
+      lastPreviewSource: 'SPV',
+      deferredInstallPrompt: null
+    };
+
+    // Fallback memori jika localStorage diblokir oleh sandbox iframe
+    let memoryDbFallback = null;
+
+    /**
+     * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS)
+     */
+    async function callGasApi(action, payload = {}) {
+      const response = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload }),
+        redirect: 'follow'
+      });
+      if (!response.ok) {
+        throw new Error(`Server error (HTTP ${response.status}) saat menghubungi Google Sheets.`);
+      }
+      const res = await response.json();
+      if (res && res.error) {
+        throw new Error(res.error);
+      }
+      return res;
+    }
+
+    /**
+     * =========================================================================
+     * DATA AWAL SIMULASI (35 Karyawan M-A01(BR) + contoh M-A02(BR))
+     * =========================================================================
+     */
+    function createDefaultDemoDb() {
+      return {
+        effectiveDate: '26 Des 2026',
+        employees: [
+          { no: '1', noId: 'SR110076', nama: 'NUR KHAYATI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '2', noId: 'SR110078', nama: 'SUPRIATI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '3', noId: 'SR110080', nama: 'MAROATUS SOLIKAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '4', noId: 'SR110088', nama: 'TITIN WIDI ASTUTI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '5', noId: 'SR110090', nama: 'WINDIASARI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '6', noId: 'SR110113', nama: 'SRI SUMARSIH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '7', noId: 'SR110127', nama: 'DESI NUR WIDIATI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '8', noId: 'SR110132', nama: 'ANA RESIAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '9', noId: 'SR110180', nama: 'ARI SISWANTI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '10', noId: 'SR111076', nama: 'RATNA ARIYANI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '11', noId: 'SR120412', nama: 'HARTINAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '12', noId: 'SR130224', nama: 'RINI JUMARNI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '13', noId: 'SR130530', nama: 'TRIMO UTOMO', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '14', noId: 'SR160230', nama: 'JUWANTI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '15', noId: 'SR160692', nama: 'INA NAPIAYATI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '16', noId: 'SR170085', nama: 'SITI UMAROH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '17', noId: 'SR170086', nama: 'SAWITRI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '18', noId: 'SR170199', nama: 'FITRI MINARSIH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '19', noId: 'SR190184', nama: 'TRI NGESTI MUSTIKA', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '20', noId: 'SR210323', nama: 'FATKHUN NAJAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '21', noId: 'SR220662', nama: 'MUKAROMAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '22', noId: 'SR230171', nama: 'IKAH ZULIYANTI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '23', noId: 'SR230900', nama: 'JUNITA DEWI HUTAGALUNG', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '24', noId: 'SR241106', nama: 'BAGUS SETYAWAN', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '25', noId: 'SR250168', nama: 'MUHAMMAD ZIDAN RABBANI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '26', noId: 'SR250951', nama: 'RIZQI NUR HIDAYAH', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '27', noId: 'SR250955', nama: 'DEFITA RAHAYU', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '28', noId: 'SR250961', nama: 'DISTA FEBIANA', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '29', noId: 'SR261169', nama: 'NURSANTRI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '30', noId: 'SR261342', nama: 'KHOLIFATI MINKAFINA', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '31', noId: 'SR260300', nama: 'CHAVIA NESTA ARSYA MILANO', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '32', noId: 'SM260763', nama: 'NAILATUL FITRI RAMADHANI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '33', noId: 'SM260788', nama: 'MELATI SARI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '34', noId: 'SM260827', nama: 'VIOLIN HELSA CAHYA ARFANI', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '35', noId: 'SM260828', nama: 'VIOLETTA AVILLA NURALISSA', line: 'M-A01(BR)', status: '', remark: '', checkedBy: '', lastUpdated: '' },
+          { no: '1', noId: 'SR270001', nama: 'AHMAD FAUZI', line: 'M-A02(BR)', status: 'Sesuai', remark: '', checkedBy: 'Rina Wati', lastUpdated: '26/12/2026 08:15' },
+          { no: '2', noId: 'SR270002', nama: 'DEWI LESTARI', line: 'M-A02(BR)', status: 'Tidak di Line', remark: 'Pindah Line M-A03(BR)', checkedBy: 'Rina Wati', lastUpdated: '26/12/2026 08:15' },
+          { no: '3', noId: 'SR270003', nama: 'SITI RAHMAWATI', line: 'M-A02(BR)', status: 'Sesuai', remark: '', checkedBy: 'Rina Wati', lastUpdated: '26/12/2026 08:15' }
+        ],
+        approvals: {
+          'M-A02(BR)': {
+            effectiveDate: '26 Des 2026',
+            line: 'M-A02(BR)',
+            spvName: 'Rina Wati',
+            spvStatus: 'Approved',
+            spvTime: '26/12/2026 08:15',
+            apmName: '',
+            apmStatus: 'Pending',
+            apmTime: '',
+            catatanApm: ''
+          }
+        }
+      };
+    }
+
+    function readDemoDb() {
+      if (memoryDbFallback) return memoryDbFallback;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          memoryDbFallback = JSON.parse(raw);
+          return memoryDbFallback;
+        }
+      } catch (e) {
+        // Fallback ke data default jika storage tidak tersedia
+      }
+      const fresh = createDefaultDemoDb();
+      saveDemoDb(fresh);
+      return fresh;
+    }
+
+    function saveDemoDb(db) {
+      memoryDbFallback = db;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        // Abaikan jika iframe memblokir localStorage; fallback memori tetap aktif
+      }
+    }
+
+    function formatNowLocal() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    /**
+     * =========================================================================
+     * ADAPTER API (Otomatis pilih: GAS Native | Vercel -> GAS API | Simulasi Lokal)
+     * =========================================================================
+     */
+    const ApiService = {
+      getInitialData: function () {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getInitialData();
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('getInitialData');
+
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const db = readDemoDb();
+            const map = {};
+            db.employees.forEach(e => {
+              if (!map[e.line]) {
+                const app = db.approvals[e.line] || {};
+                map[e.line] = {
+                  line: e.line,
+                  totalHc: 0,
+                  sesuai: 0,
+                  tidakDiLine: 0,
+                  tambahan: 0,
+                  belumDicek: 0,
+                  spvName: app.spvName || '',
+                  spvStatus: app.spvStatus || 'Pending',
+                  spvTime: app.spvTime || '',
+                  apmName: app.apmName || '',
+                  apmStatus: app.apmStatus || 'Pending',
+                  apmTime: app.apmTime || '',
+                  catatanApm: app.catatanApm || ''
+                };
+              }
+              map[e.line].totalHc++;
+              if (e.status === 'Sesuai') map[e.line].sesuai++;
+              else if (e.status === 'Tidak di Line') map[e.line].tidakDiLine++;
+              else if (e.status === 'Tambahan') map[e.line].tambahan++;
+              else map[e.line].belumDicek++;
+            });
+            const lines = Object.keys(map).sort();
+            resolve({
+              effectiveDate: db.effectiveDate,
+              lines: lines,
+              summary: lines.map(l => map[l])
+            });
+          }, 180);
+        });
+      },
+
+      getLineData: function (lineName) {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getLineData(lineName);
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('getLineData', { lineName });
+
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const db = readDemoDb();
+            const employees = db.employees
+              .filter(e => e.line === lineName)
+              .map(e => ({ ...e }));
+            const app = db.approvals[lineName] || {
+              effectiveDate: db.effectiveDate,
+              line: lineName,
+              spvName: '',
+              spvStatus: 'Pending',
+              spvTime: '',
+              apmName: '',
+              apmStatus: 'Pending',
+              apmTime: '',
+              catatanApm: ''
+            };
+            resolve({
+              effectiveDate: db.effectiveDate,
+              line: lineName,
+              employees: employees,
+              approval: { ...app }
+            });
+          }, 150);
+        });
+      },
+
+      lookupEmployeeById: function (noId, currentLine) {
+        const cleanId = String(noId || '').trim().toUpperCase();
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).lookupEmployeeById(cleanId, currentLine);
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('lookupEmployeeById', { noId: cleanId, currentLine });
+
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const db = readDemoDb();
+            const inSameLine = db.employees.find(e => e.line === currentLine && e.noId.toUpperCase() === cleanId);
+            if (inSameLine) {
+              resolve({ found: true, alreadyInLine: true, employee: { ...inSameLine } });
+              return;
+            }
+            const inOtherLine = db.employees.find(e => e.noId.toUpperCase() === cleanId);
+            if (inOtherLine) {
+              resolve({ found: true, alreadyInLine: false, employee: { ...inOtherLine } });
+              return;
+            }
+            resolve({ found: false, alreadyInLine: false, employee: null });
+          }, 120);
+        });
+      },
+
+      saveLineCheck: function (payload) {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveLineCheck(payload);
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('saveLineCheck', payload);
+
+        return new Promise((resolve) => {
+          setTimeout(async () => {
+            const db = readDemoDb();
+            const nowStr = formatNowLocal();
+            const updateMap = {};
+            const matchedIds = new Set();
+
+            payload.items.forEach(item => {
+              updateMap[String(item.noId).trim().toUpperCase()] = item;
+            });
+
+            db.employees = db.employees.filter(emp => {
+              if (emp.line === payload.line && emp.status === 'Tambahan') {
+                return Boolean(updateMap[emp.noId.toUpperCase()]);
+              }
+              return true;
+            });
+
+            db.employees.forEach(emp => {
+              const idKey = emp.noId.toUpperCase();
+              if (emp.line === payload.line && updateMap[idKey]) {
+                const upd = updateMap[idKey];
+                emp.status = upd.status;
+                emp.remark = upd.status === 'Sesuai' ? '' : String(upd.remark || '').trim();
+                emp.checkedBy = payload.spvName || emp.checkedBy;
+                emp.lastUpdated = nowStr;
+                matchedIds.add(idKey);
+              }
+            });
+
+            payload.items.forEach(item => {
+              const idKey = String(item.noId).trim().toUpperCase();
+              if (!matchedIds.has(idKey)) {
+                db.employees.push({
+                  no: String(item.no || ''),
+                  noId: idKey,
+                  nama: String(item.nama || '').trim().toUpperCase(),
+                  line: payload.line,
+                  status: item.status || 'Tambahan',
+                  remark: String(item.remark || '').trim(),
+                  checkedBy: payload.spvName || '',
+                  lastUpdated: nowStr
+                });
+              }
+            });
+
+            const isApprove = payload.action === 'APPROVE_SPV';
+            const existingApp = db.approvals[payload.line] || {};
+            db.approvals[payload.line] = {
+              effectiveDate: db.effectiveDate,
+              line: payload.line,
+              spvName: payload.spvName,
+              spvStatus: isApprove ? 'Approved' : 'Draft',
+              spvTime: isApprove ? nowStr : '',
+              apmName: existingApp.apmName || '',
+              apmStatus: existingApp.apmStatus || 'Pending',
+              apmTime: existingApp.apmTime || '',
+              catatanApm: existingApp.catatanApm || ''
+            };
+
+            saveDemoDb(db);
+            const [lineData, initialData] = await Promise.all([
+              ApiService.getLineData(payload.line),
+              ApiService.getInitialData()
+            ]);
+
+            resolve({
+              success: true,
+              message: isApprove
+                ? `Line ${payload.line} berhasil di-Approve oleh Line Spv!`
+                : 'Draft pengecekan berhasil disimpan.',
+              lineData,
+              initialData
+            });
+          }, 250);
+        });
+      },
+
+      approveByApm: function (payload) {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).approveByApm(payload);
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('approveByApm', payload);
+
+        return new Promise((resolve, reject) => {
+          setTimeout(async () => {
+            const db = readDemoDb();
+            const app = db.approvals[payload.line];
+            if (!app || app.spvStatus !== 'Approved') {
+              reject(new Error('Line ini belum di-Approve oleh Line Spv.'));
+              return;
+            }
+            app.apmName = payload.apmName;
+            app.apmStatus = 'Approved';
+            app.apmTime = formatNowLocal();
+            app.catatanApm = payload.catatanApm || '';
+            saveDemoDb(db);
+
+            const [lineData, initialData] = await Promise.all([
+              ApiService.getLineData(payload.line),
+              ApiService.getInitialData()
+            ]);
+
+            resolve({
+              success: true,
+              message: `Line ${payload.line} berhasil mendapat Final Approval dari APM!`,
+              lineData,
+              initialData
+            });
+          }, 250);
+        });
+      },
+
+      getHrReportData: function () {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getHrReportData();
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('getHrReportData');
+
+        return new Promise((resolve) => {
+          setTimeout(async () => {
+            const db = readDemoDb();
+            const init = await ApiService.getInitialData();
+            const appMap = {};
+            init.summary.forEach(s => { appMap[s.line] = s; });
+
+            const allEmployees = db.employees.map(e => {
+              const st = appMap[e.line] || {};
+              return {
+                ...e,
+                spvStatus: st.spvStatus || 'Pending',
+                spvName: st.spvName || '',
+                apmStatus: st.apmStatus || 'Pending',
+                apmName: st.apmName || ''
+              };
+            });
+
+            const exceptions = allEmployees.filter(e =>
+              e.status === 'Tidak di Line' || e.status === 'Tambahan' || (e.remark && e.remark.trim() !== '')
+            );
+
+            resolve({
+              effectiveDate: db.effectiveDate,
+              summary: init.summary,
+              allEmployees: allEmployees,
+              exceptions: exceptions
+            });
+          }, 180);
+        });
+      },
+
+      importMasterData: function (payload) {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).importMasterData(payload);
+          });
+        }
+        if (IS_VERCEL_API) return callGasApi('importMasterData', payload);
+
+        return new Promise((resolve) => {
+          setTimeout(async () => {
+            const db = readDemoDb();
+            if (payload.effectiveDate) {
+              db.effectiveDate = payload.effectiveDate;
+            }
+
+            const newItems = payload.rows.map((r, idx) => ({
+              no: String(r.no || (idx + 1)),
+              noId: String(r.noId || '').trim().toUpperCase(),
+              nama: String(r.nama || '').trim().toUpperCase(),
+              line: String(r.line || '').trim(),
+              status: '',
+              remark: '',
+              checkedBy: '',
+              lastUpdated: ''
+            }));
+
+            if (payload.mode === 'REPLACE') {
+              db.employees = newItems;
+              db.approvals = {};
+            } else {
+              const existingKeys = new Set(db.employees.map(e => `${e.line}__${e.noId.toUpperCase()}`));
+              newItems.forEach(item => {
+                const key = `${item.line}__${item.noId}`;
+                if (!existingKeys.has(key)) {
+                  db.employees.push(item);
+                  existingKeys.add(key);
+                }
+              });
+            }
+
+            saveDemoDb(db);
+            const [initialData, hrData] = await Promise.all([
+              ApiService.getInitialData(),
+              ApiService.getHrReportData()
+            ]);
+
+            resolve({
+              success: true,
+              message: `Berhasil mengimport ${newItems.length} data Sewing Operator (${payload.mode === 'REPLACE' ? 'Periode Baru' : 'Gabung Data'})!`,
+              initialData,
+              hrData
+            });
+          }, 260);
+        });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * GENERATOR LOGO HOP LUN PNG (UNTUK PDF & IKON IPHONE HOME SCREEN)
+     * =========================================================================
+     */
+    function createHopLunLogoPng(size = 240, withNavyBg = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 100;
+
+      if (withNavyBg) {
+        ctx.fillStyle = '#0F2537';
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      // Lingkaran Pink Hop Lun
+      const radius = withNavyBg ? 42 * s : 49 * s;
+      ctx.beginPath();
+      ctx.arc(50 * s, 50 * s, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#E09AC2';
+      ctx.fill();
+
+      ctx.save();
+      if (withNavyBg) {
+        ctx.translate(50 * s, 50 * s);
+        ctx.scale(0.84, 0.84);
+        ctx.translate(-50 * s, -50 * s);
+      }
+
+      ctx.strokeStyle = '#F4E729';
+      ctx.lineWidth = 5.4 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // H
+      ctx.beginPath();
+      ctx.moveTo(23 * s, 23 * s); ctx.lineTo(23 * s, 50 * s);
+      ctx.moveTo(35 * s, 21 * s); ctx.lineTo(36 * s, 50 * s);
+      ctx.moveTo(23 * s, 36 * s); ctx.lineTo(35 * s, 35 * s);
+      ctx.stroke();
+
+      // O Spiral
+      ctx.beginPath();
+      ctx.moveTo(55 * s, 25 * s);
+      ctx.bezierCurveTo(44 * s, 24 * s, 41 * s, 34 * s, 42 * s, 41 * s);
+      ctx.bezierCurveTo(43 * s, 49 * s, 52 * s, 51 * s, 57 * s, 45 * s);
+      ctx.bezierCurveTo(61 * s, 40 * s, 58 * s, 32 * s, 52 * s, 33 * s);
+      ctx.bezierCurveTo(47 * s, 34 * s, 46 * s, 41 * s, 51 * s, 42 * s);
+      ctx.bezierCurveTo(54 * s, 42 * s, 54 * s, 38 * s, 51 * s, 38 * s);
+      ctx.stroke();
+
+      // P
+      ctx.beginPath();
+      ctx.moveTo(68 * s, 21 * s); ctx.lineTo(67 * s, 54 * s);
+      ctx.moveTo(68 * s, 28 * s);
+      ctx.bezierCurveTo(78 * s, 27 * s, 81 * s, 36 * s, 74 * s, 41 * s);
+      ctx.bezierCurveTo(71 * s, 43 * s, 68 * s, 43 * s, 67 * s, 43 * s);
+      ctx.stroke();
+
+      // L
+      ctx.beginPath();
+      ctx.moveTo(29 * s, 59 * s); ctx.lineTo(29 * s, 75 * s); ctx.lineTo(39 * s, 75 * s);
+      ctx.stroke();
+
+      // U
+      ctx.beginPath();
+      ctx.moveTo(43 * s, 57 * s);
+      ctx.bezierCurveTo(43 * s, 69 * s, 47 * s, 77 * s, 51 * s, 76 * s);
+      ctx.bezierCurveTo(55 * s, 75 * s, 56 * s, 66 * s, 56 * s, 57 * s);
+      ctx.stroke();
+
+      // N
+      ctx.beginPath();
+      ctx.moveTo(63 * s, 77 * s); ctx.lineTo(64 * s, 60 * s); ctx.lineTo(75 * s, 76 * s); ctx.lineTo(76 * s, 56 * s);
+      ctx.stroke();
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * =========================================================================
+     * UTILITAS UI (LOADING, TOAST, MODAL KONFIRMASI)
+     * =========================================================================
+     */
+    function showLoading(show, text = 'Memuat data...') {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').textContent = text;
+      if (show) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-navy-900 text-white'
+      };
+      toast.className = `pointer-events-auto max-w-sm w-full sm:w-auto px-4 py-3 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2.5 transform transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠' : '✓'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function showConfirmModal({ title, message, okText = 'Ya, Lanjutkan', okClass = 'bg-navy-900 hover:bg-navy-800', onConfirm }) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      okBtn.textContent = okText;
+      okBtn.className = `px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-sm transition ${okClass}`;
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = closeModal;
+      okBtn.onclick = () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================================
+     * INISIALISASI, PWA FULL SCREEN (VERCEL / ANDROID / IPHONE) & NAVIGASI
+     * =========================================================================
+     */
+    async function initPwaSupport() {
+      try {
+        // Buat ikon PNG nyata untuk iPhone Home Screen (iOS Safari butuh PNG)
+        const appleIconPng = createHopLunLogoPng(180, true);
+        const appleLink = document.getElementById('pwaAppleIcon');
+        if (appleLink && appleIconPng) appleLink.href = appleIconPng;
+
+        const isStaticHost = (!IS_GAS && window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent'));
+
+        // Jika dideploy di Vercel / GitHub Pages dengan file manifest.json & sw.js asli
+        let loadedExternalManifest = false;
+        if (isStaticHost) {
+          try {
+            const resp = await fetch('./manifest.json', { cache: 'no-store' });
+            if (resp.ok) {
+              const link = document.createElement('link');
+              link.rel = 'manifest';
+              link.href = './manifest.json';
+              document.head.appendChild(link);
+              loadedExternalManifest = true;
+            }
+          } catch (e) {
+            // Fallback ke manifest inline di bawah
+          }
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        }
+
+        // Fallback manifest inline (standalone full screen)
+        if (!loadedExternalManifest) {
+          const iconPng = createHopLunLogoPng(512, true);
+          const manifest = {
+            name: 'Aplikasi HC Sewing',
+            short_name: 'HC Sewing',
+            description: 'Aplikasi Pengecekan HC Sewing, Approval & Report HR',
+            start_url: window.location.href,
+            display: 'standalone',
+            orientation: 'portrait-primary',
+            background_color: '#0F2537',
+            theme_color: '#0F2537',
+            icons: [
+              { src: iconPng, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: iconPng, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        }
+      } catch (e) {
+        // Abaikan jika browser/sandbox membatasi
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        appState.deferredInstallPrompt = e;
+        const btn = document.getElementById('btnInstallPwa');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        appState.deferredInstallPrompt = null;
+        const btn = document.getElementById('btnInstallPwa');
+        if (btn) btn.classList.add('hidden');
+        showToast('Aplikasi HC Sewing berhasil diinstal (Full Screen)!', 'success');
+      });
+    }
+
+    async function promptInstallPwa() {
+      if (!appState.deferredInstallPrompt) return;
+      appState.deferredInstallPrompt.prompt();
+      const { outcome } = await appState.deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        appState.deferredInstallPrompt = null;
+        document.getElementById('btnInstallPwa').classList.add('hidden');
+      }
+    }
+
+    window.onload = function () {
+      initPwaSupport();
+      refreshAll(false, true);
+    };
+
+    function updateHrLockIcons() {
+      const icon = appState.hrUnlocked ? '🔓' : '🔒';
+      const dIcon = document.getElementById('desktopHrLockIcon');
+      const mIcon = document.getElementById('mobileHrLockIcon');
+      if (dIcon) dIcon.textContent = icon;
+      if (mIcon) mIcon.textContent = icon;
+    }
+
+    function openHrPasswordModal() {
+      const input = document.getElementById('hrPasswordInput');
+      input.value = '';
+      input.type = 'password';
+      document.getElementById('hrPwdToggleText').textContent = 'Lihat';
+      document.getElementById('hrPasswordError').classList.add('hidden');
+
+      const modal = document.getElementById('hrPasswordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function closeHrPasswordModal() {
+      const modal = document.getElementById('hrPasswordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleHrPasswordVisibility() {
+      const input = document.getElementById('hrPasswordInput');
+      const label = document.getElementById('hrPwdToggleText');
+      if (input.type === 'password') {
+        input.type = 'text';
+        label.textContent = 'Tutup';
+      } else {
+        input.type = 'password';
+        label.textContent = 'Lihat';
+      }
+      input.focus();
+    }
+
+    function submitHrPassword() {
+      const input = document.getElementById('hrPasswordInput');
+      const val = input.value.trim();
+      if (val === HR_PASSWORD) {
+        appState.hrUnlocked = true;
+        updateHrLockIcons();
+        closeHrPasswordModal();
+        showToast('Akses Report HR berhasil dibuka.', 'success');
+        switchTab('HR');
+      } else {
+        const err = document.getElementById('hrPasswordError');
+        err.classList.remove('hidden');
+        input.select();
+        input.focus();
+      }
+    }
+
+    function lockHrTab() {
+      appState.hrUnlocked = false;
+      updateHrLockIcons();
+      switchTab('SPV');
+      showToast('Menu Report HR telah dikunci kembali.', 'info');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'HR' && !appState.hrUnlocked) {
+        openHrPasswordModal();
+        return;
+      }
+
+      const isSpv = (tab === 'SPV');
+      const isApm = (tab === 'APM');
+      const isHr = (tab === 'HR');
+
+      document.getElementById('viewSpv').classList.toggle('hidden', !isSpv);
+      document.getElementById('viewApm').classList.toggle('hidden', !isApm);
+      document.getElementById('viewHr').classList.toggle('hidden', !isHr);
+
+      const activeDesktop = 'whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition';
+      const inactiveDesktop = 'whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition';
+
+      document.getElementById('tabSpv').className = isSpv ? activeDesktop : inactiveDesktop;
+      document.getElementById('tabApm').className = isApm ? activeDesktop : inactiveDesktop;
+      document.getElementById('tabHr').className = (isHr ? activeDesktop : inactiveDesktop) + ' flex items-center gap-1.5';
+
+      const activeMobile = 'flex flex-col items-center justify-center gap-0.5 text-navy-900 font-extrabold bg-slate-100/80 border-t-2 border-navy-900 transition';
+      const inactiveMobile = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition';
+
+      document.getElementById('mTabSpv').className = isSpv ? activeMobile : inactiveMobile;
+      document.getElementById('mTabApm').className = isApm ? activeMobile : inactiveMobile;
+      document.getElementById('mTabHr').className = isHr ? activeMobile : inactiveMobile;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (isApm) {
+        renderApmSummary();
+      } else if (isHr) {
+        document.getElementById('importEffDate').value = appState.effectiveDate;
+        loadHrReport(false);
+      }
+    }
+
+    async function refreshAll(showToastMsg = false, autoSelectFirst = false) {
+      showLoading(true, (IS_GAS || IS_VERCEL_API) ? 'Menghubungkan ke Google Sheets...' : 'Memuat data HC Sewing...');
+      try {
+        const data = await ApiService.getInitialData();
+        appState.effectiveDate = data.effectiveDate;
+        appState.lines = data.lines;
+        appState.summary = data.summary;
+
+        document.getElementById('headerEffDate').textContent = data.effectiveDate;
+
+        const selector = document.getElementById('lineSelector');
+        const prevSelected = selector.value;
+        selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
+        data.lines.forEach(line => {
+          const opt = document.createElement('option');
+          opt.value = line;
+          opt.textContent = line;
+          selector.appendChild(opt);
+        });
+
+        if (prevSelected && data.lines.includes(prevSelected)) {
+          selector.value = prevSelected;
+        } else if (autoSelectFirst && data.lines.length > 0) {
+          selector.value = data.lines.includes('M-A01(BR)') ? 'M-A01(BR)' : data.lines[0];
+          await loadSelectedLine();
+        }
+
+        renderApmSummary();
+        if (showToastMsg) showToast('Data berhasil diperbarui.', 'info');
+      } catch (err) {
+        showToast('Gagal memuat data: ' + (err.message || err), 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA TAB 1: PENGECEKAN LINE SPV
+     * =========================================================================
+     */
+    async function loadSelectedLine() {
+      const lineName = document.getElementById('lineSelector').value;
+      if (!lineName) {
+        appState.currentLineData = null;
+        document.getElementById('emptyLineState').classList.remove('hidden');
+        document.getElementById('lineWorkspace').classList.add('hidden');
+        document.getElementById('printButtonsWrap').classList.add('hidden');
+        document.getElementById('badgeSpv').textContent = '-';
+        document.getElementById('badgeApm').textContent = '-';
+        return;
+      }
+
+      showLoading(true, `Memuat karyawan Line ${lineName}...`);
+      try {
+        const res = await ApiService.getLineData(lineName);
+        appState.currentLineData = res;
+
+        document.getElementById('emptyLineState').classList.add('hidden');
+        document.getElementById('lineWorkspace').classList.remove('hidden');
+        document.getElementById('printButtonsWrap').classList.remove('hidden');
+
+        document.getElementById('inputSpvName').value = res.approval.spvName || '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterStatus').value = 'ALL';
+
+        updateStatusBadges(res.approval);
+        renderEmployeeList();
+      } catch (err) {
+        showToast('Gagal memuat line: ' + (err.message || err), 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function updateStatusBadges(approval) {
+      const badgeSpv = document.getElementById('badgeSpv');
+      const badgeApm = document.getElementById('badgeApm');
+      const isLocked = (approval.apmStatus === 'Approved');
+
+      if (approval.spvStatus === 'Approved') {
+        badgeSpv.innerHTML = `<span class="text-emerald-700">✓ Approved (${escapeHtml(approval.spvName)})</span>`;
+      } else if (approval.spvStatus === 'Draft') {
+        badgeSpv.innerHTML = `<span class="text-amber-600">Draft Tersimpan</span>`;
+      } else {
+        badgeSpv.innerHTML = `<span class="text-slate-500">Belum Dicek</span>`;
+      }
+
+      if (isLocked) {
+        badgeApm.innerHTML = `<span class="text-blue-700">✓ Approved (${escapeHtml(approval.apmName)})</span>`;
+      } else {
+        badgeApm.innerHTML = `<span class="text-slate-500">Menunggu</span>`;
+      }
+
+      document.getElementById('lockedBanner').classList.toggle('hidden', !isLocked);
+      document.getElementById('spvApprovalPanel').classList.toggle('hidden', isLocked);
+      document.getElementById('btnMarkAll').classList.toggle('hidden', isLocked);
+      document.getElementById('btnAddEmployee').classList.toggle('hidden', isLocked);
+    }
+
+    function updateStats() {
+      if (!appState.currentLineData) return;
+      const list = appState.currentLineData.employees;
+      let sesuai = 0, tidak = 0, tambahan = 0, belum = 0;
+
+      list.forEach(emp => {
+        if (emp.status === 'Sesuai') sesuai++;
+        else if (emp.status === 'Tidak di Line') tidak++;
+        else if (emp.status === 'Tambahan') tambahan++;
+        else belum++;
+      });
+
+      const total = list.length;
+      const checked = sesuai + tidak + tambahan;
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statSesuai').textContent = sesuai;
+      document.getElementById('statTidak').textContent = tidak;
+      document.getElementById('statTambahan').textContent = tambahan;
+      document.getElementById('statBelum').textContent = belum;
+
+      document.getElementById('progressLabel').textContent = `${pct}% (${checked} / ${total})`;
+      const bar = document.getElementById('progressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct === 100 ? 'bg-emerald-500' : 'bg-blue-600'}`;
+    }
+
+    function renderEmployeeList() {
+      if (!appState.currentLineData) return;
+      updateStats();
+
+      const container = document.getElementById('employeeListContainer');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filter = document.getElementById('filterStatus').value;
+      const isLocked = (appState.currentLineData.approval.apmStatus === 'Approved');
+
+      const filtered = appState.currentLineData.employees.filter(emp => {
+        const matchQuery = emp.noId.toLowerCase().includes(query) || emp.nama.toLowerCase().includes(query);
+        if (!matchQuery) return false;
+        if (filter === 'BELUM') return !emp.status;
+        if (filter === 'SESUAI') return emp.status === 'Sesuai';
+        if (filter === 'TIDAK') return emp.status === 'Tidak di Line';
+        if (filter === 'TAMBAHAN') return emp.status === 'Tambahan';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 px-4 text-center text-slate-400 text-sm">
+            Tidak ada data karyawan yang cocok dengan pencarian/filter Anda.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(emp => {
+        const isSesuai = (emp.status === 'Sesuai');
+        const isTidak = (emp.status === 'Tidak di Line');
+        const isTambahan = (emp.status === 'Tambahan');
+        const needsRemark = isTidak || isTambahan;
+        const rowBg = isTambahan
+          ? 'bg-indigo-50/70'
+          : (isTidak ? 'bg-rose-50/75' : (isSesuai ? 'bg-emerald-50/30' : 'bg-white'));
+
+        const safeId = escapeHtml(emp.noId);
+        const remarkMissing = needsRemark && !emp.remark.trim();
+
+        const chipsList = isTambahan ? QUICK_EXTRA_REMARKS : QUICK_REMARKS;
+        const chipsColor = isTambahan
+          ? 'bg-indigo-100 hover:bg-indigo-200 text-indigo-800'
+          : 'bg-rose-100 hover:bg-rose-200 text-rose-800';
+
+        const chipsHtml = (!isLocked && needsRemark)
+          ? `<div class="flex flex-wrap gap-1.5 mt-2">
+              ${chipsList.map(r => `
+                <button type="button" onclick="applyQuickRemark('${safeId}', '${r}')"
+                  class="text-[11px] px-2 py-0.5 rounded-md ${chipsColor} font-semibold transition">
+                  + ${r}
+                </button>
+              `).join('')}
+            </div>`
+          : '';
+
+        const statusControlsHtml = isTambahan
+          ? `<div class="md:col-span-3 flex items-center gap-2 md:justify-center">
+              <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">
+                + Tambahan
+              </span>
+              ${!isLocked ? `
+                <button type="button" onclick="removeExtraEmployee('${safeId}')"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
+                  Hapus
+                </button>
+              ` : ''}
+            </div>`
+          : `<div class="md:col-span-3 flex items-center gap-2 md:justify-center">
+              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Sesuai')"
+                class="flex-1 md:flex-none px-3 py-2 md:py-1.5 rounded-xl text-xs font-bold border transition ${
+                  isSesuai
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400 hover:bg-emerald-50'
+                } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
+                ✓ Di Line
+              </button>
+              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Tidak di Line')"
+                class="flex-1 md:flex-none px-3 py-2 md:py-1.5 rounded-xl text-xs font-bold border transition ${
+                  isTidak
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400 hover:bg-rose-50'
+                } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
+                ✕ Tidak
+              </button>
+            </div>`;
+
+        return `
+          <div class="${rowBg} px-4 py-3.5 md:py-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-center transition-colors">
+            <div class="hidden md:block md:col-span-1 text-center text-xs font-bold text-slate-500">
+              ${escapeHtml(emp.no)}
+            </div>
+            <div class="hidden md:block md:col-span-2 font-mono text-xs font-bold text-slate-700">
+              ${safeId}
+            </div>
+            <div class="md:col-span-3 flex items-center justify-between md:block">
+              <div>
+                <div class="flex items-center gap-2 md:hidden mb-0.5">
+                  <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[11px] font-bold">#${escapeHtml(emp.no)}</span>
+                  <span class="font-mono text-xs font-bold text-slate-600">${safeId}</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900 leading-snug flex flex-wrap items-center gap-1.5">
+                  <span>${escapeHtml(emp.nama)}</span>
+                  ${isTambahan ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">Tambahan</span>' : ''}
+                </div>
+              </div>
+              <span class="md:hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                ${escapeHtml(emp.line)}
+              </span>
+            </div>
+
+            ${statusControlsHtml}
+
+            <div class="md:col-span-3">
+              <input type="text"
+                id="remark_${safeId}"
+                value="${escapeHtml(emp.remark)}"
+                ${(!needsRemark || isLocked) ? 'disabled' : ''}
+                oninput="onRemarkInput('${safeId}', this)"
+                placeholder="${isTambahan ? 'Wajib tulis keterangan tambahan...' : (isTidak ? 'Wajib tulis alasan / pindah ke line mana...' : 'Aktif jika dipilih Tidak di Line')}"
+                class="w-full text-base sm:text-sm px-3 py-2 rounded-xl border outline-none transition ${
+                  remarkMissing
+                    ? 'border-rose-500 bg-white ring-2 ring-rose-200'
+                    : 'border-slate-300 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+                } ${(!needsRemark || isLocked) ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'text-slate-800'}">
+              ${chipsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * FITUR TAMBAH KARYAWAN DI LUAR LINE (BY NO ID + REMARK TAMBAHAN)
+     * =========================================================================
+     */
+    function openAddEmployeeModal() {
+      if (!appState.currentLineData) return;
+      document.getElementById('addModalLineName').textContent = appState.currentLineData.line;
+      document.getElementById('addNoId').value = '';
+      document.getElementById('addNama').value = '';
+      document.getElementById('addRemark').value = '';
+      resetLookupState();
+      renderAddQuickChips();
+
+      const modal = document.getElementById('addEmployeeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('addNoId').focus(), 80);
+    }
+
+    function closeAddEmployeeModal() {
+      const modal = document.getElementById('addEmployeeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetLookupState() {
+      const box = document.getElementById('lookupStatusBox');
+      box.classList.add('hidden');
+      box.textContent = '';
+      document.getElementById('btnConfirmAddEmp').disabled = false;
+      document.getElementById('btnConfirmAddEmp').classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function renderAddQuickChips(originLine = '') {
+      const chipsWrap = document.getElementById('addQuickRemarkChips');
+      const list = originLine
+        ? [`Perbantuan dari ${originLine}`, `Pindah dari ${originLine}`, 'Bantu Shift', 'Mutasi Masuk']
+        : QUICK_EXTRA_REMARKS;
+
+      chipsWrap.innerHTML = list.map(text => `
+        <button type="button" onclick="applyQuickExtraRemark('${escapeHtml(text)}')"
+          class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold transition">
+          + ${escapeHtml(text)}
+        </button>
+      `).join('');
+    }
+
+    function applyQuickExtraRemark(text) {
+      const input = document.getElementById('addRemark');
+      input.value = text;
+      input.focus();
+    }
+
+    async function lookupExtraEmployee() {
+      if (!appState.currentLineData) return;
+      const noId = document.getElementById('addNoId').value.trim().toUpperCase();
+      const box = document.getElementById('lookupStatusBox');
+      const namaInput = document.getElementById('addNama');
+      const remarkInput = document.getElementById('addRemark');
+      const submitBtn = document.getElementById('btnConfirmAddEmp');
+
+      if (!noId) {
+        showToast('Ketik NO ID terlebih dahulu untuk mencari.', 'error');
+        document.getElementById('addNoId').focus();
+        return;
+      }
+
+      document.getElementById('addNoId').value = noId;
+
+      const existsLocally = appState.currentLineData.employees.find(e => e.noId.toUpperCase() === noId);
+      if (existsLocally) {
+        box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800';
+        box.textContent = `⚠ NO ID ${noId} (${existsLocally.nama}) sudah terdaftar di Line ${appState.currentLineData.line}.`;
+        box.classList.remove('hidden');
+        namaInput.value = existsLocally.nama;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        return;
+      }
+
+      const btn = document.getElementById('btnLookupId');
+      btn.disabled = true;
+      btn.textContent = 'Mencari...';
+
+      try {
+        const res = await ApiService.lookupEmployeeById(noId, appState.currentLineData.line);
+        if (res.alreadyInLine) {
+          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800';
+          box.textContent = `⚠ NO ID ${noId} (${res.employee.nama}) sudah ada di Line ${appState.currentLineData.line}.`;
+          box.classList.remove('hidden');
+          namaInput.value = res.employee.nama;
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else if (res.found && res.employee) {
+          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+          box.textContent = `✓ Ditemukan dari Line ${res.employee.line} — Nama diisi otomatis! Silakan sesuaikan Remark tambahan.`;
+          box.classList.remove('hidden');
+          namaInput.value = res.employee.nama;
+          if (!remarkInput.value.trim()) {
+            remarkInput.value = `Perbantuan dari ${res.employee.line}`;
+          }
+          renderAddQuickChips(res.employee.line);
+          remarkInput.focus();
+        } else {
+          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-800';
+          box.textContent = `ℹ NO ID ${noId} belum ada di data master. Silakan ketik Nama Lengkap & Remark tambahan secara manual.`;
+          box.classList.remove('hidden');
+          renderAddQuickChips('');
+          namaInput.focus();
+        }
+      } catch (err) {
+        showToast('Gagal mencari NO ID: ' + (err.message || err), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cari ID';
+      }
+    }
+
+    function confirmAddExtraEmployee() {
+      if (!appState.currentLineData) return;
+
+      const noId = document.getElementById('addNoId').value.trim().toUpperCase();
+      const nama = document.getElementById('addNama').value.trim().toUpperCase();
+      const remark = document.getElementById('addRemark').value.trim();
+
+      if (!noId) {
+        showToast('NO ID wajib diisi.', 'error');
+        document.getElementById('addNoId').focus();
+        return;
+      }
+      if (!nama) {
+        showToast('Nama Lengkap Karyawan wajib diisi.', 'error');
+        document.getElementById('addNama').focus();
+        return;
+      }
+      if (!remark) {
+        showToast('Keterangan / Remark tambahan wajib diisi.', 'error');
+        document.getElementById('addRemark').focus();
+        return;
+      }
+
+      const duplicate = appState.currentLineData.employees.find(e => e.noId.toUpperCase() === noId);
+      if (duplicate) {
+        showToast(`Karyawan ${noId} sudah ada di daftar Line ${appState.currentLineData.line}.`, 'error');
+        return;
+      }
+
+      const nextNo = appState.currentLineData.employees.length + 1;
+      appState.currentLineData.employees.push({
+        no: String(nextNo),
+        noId: noId,
+        nama: nama,
+        line: appState.currentLineData.line,
+        status: 'Tambahan',
+        remark: remark,
+        checkedBy: document.getElementById('inputSpvName').value.trim(),
+        lastUpdated: ''
+      });
+
+      closeAddEmployeeModal();
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderEmployeeList();
+      showToast(`Karyawan tambahan ${noId} (${nama}) berhasil masuk daftar Line ${appState.currentLineData.line}. Jangan lupa Simpan Draft / Approve.`, 'success');
+    }
+
+    function removeExtraEmployee(noId) {
+      if (!appState.currentLineData) return;
+      const emp = appState.currentLineData.employees.find(e => e.noId === noId);
+      if (!emp) return;
+
+      showConfirmModal({
+        title: 'Hapus Karyawan Tambahan?',
+        message: `Hapus ${emp.noId} (${emp.nama}) dari daftar tambahan Line ${appState.currentLineData.line}?`,
+        okText: 'Ya, Hapus',
+        okClass: 'bg-rose-600 hover:bg-rose-700',
+        onConfirm: () => {
+          appState.currentLineData.employees = appState.currentLineData.employees.filter(e => e.noId !== noId);
+          appState.currentLineData.employees.forEach((e, idx) => {
+            e.no = String(idx + 1);
+          });
+          renderEmployeeList();
+          showToast(`Karyawan tambahan ${emp.noId} dihapus dari daftar.`, 'info');
+        }
+      });
+    }
+
+    function setEmployeeStatus(noId, status) {
+      if (!appState.currentLineData) return;
+      const emp = appState.currentLineData.employees.find(e => e.noId === noId);
+      if (!emp) return;
+
+      emp.status = status;
+      if (status === 'Sesuai') emp.remark = '';
+      renderEmployeeList();
+
+      if (status === 'Tidak di Line') {
+        const input = document.getElementById('remark_' + noId);
+        if (input) input.focus();
+      }
+    }
+
+    function onRemarkInput(noId, inputEl) {
+      if (!appState.currentLineData) return;
+      const emp = appState.currentLineData.employees.find(e => e.noId === noId);
+      if (!emp) return;
+
+      emp.remark = inputEl.value;
+      if (emp.remark.trim()) {
+        inputEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+        inputEl.classList.add('border-slate-300');
+      } else {
+        inputEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        inputEl.classList.remove('border-slate-300');
+      }
+    }
+
+    function applyQuickRemark(noId, text) {
+      if (!appState.currentLineData) return;
+      const emp = appState.currentLineData.employees.find(e => e.noId === noId);
+      if (!emp) return;
+
+      emp.remark = text;
+      renderEmployeeList();
+      const input = document.getElementById('remark_' + noId);
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function markAllSesuai() {
+      if (!appState.currentLineData) return;
+      let count = 0;
+      appState.currentLineData.employees.forEach(emp => {
+        if (!emp.status) {
+          emp.status = 'Sesuai';
+          emp.remark = '';
+          count++;
+        }
+      });
+
+      renderEmployeeList();
+      if (count > 0) {
+        showToast(`${count} karyawan ditandai "Di Line". Silakan klik "Tidak" jika ada yang pindah/tidak di line.`, 'success');
+      } else {
+        showToast('Semua karyawan sudah memiliki status pengecekan.', 'info');
+      }
+    }
+
+    function handleSaveSpv(action) {
+      const data = appState.currentLineData;
+      if (!data) return;
+
+      const spvName = document.getElementById('inputSpvName').value.trim();
+
+      if (action === 'APPROVE_SPV') {
+        if (!spvName) {
+          showToast('Harap isi Nama Lengkap Line Spv terlebih dahulu.', 'error');
+          document.getElementById('inputSpvName').focus();
+          return;
+        }
+
+        const belumDicek = data.employees.filter(e => !e.status);
+        if (belumDicek.length > 0) {
+          showToast(`Masih ada ${belumDicek.length} karyawan yang belum dicek.`, 'error');
+          document.getElementById('filterStatus').value = 'BELUM';
+          renderEmployeeList();
+          return;
+        }
+
+        const missingRemark = data.employees.filter(e => (e.status === 'Tidak di Line' || e.status === 'Tambahan') && !e.remark.trim());
+        if (missingRemark.length > 0) {
+          showToast(`Wajib isi Remark untuk ${missingRemark.length} karyawan (Tidak di Line / Tambahan)!`, 'error');
+          document.getElementById('filterStatus').value = missingRemark[0].status === 'Tambahan' ? 'TAMBAHAN' : 'TIDAK';
+          renderEmployeeList();
+          return;
+        }
+
+        const tidakCount = data.employees.filter(e => e.status === 'Tidak di Line').length;
+        const tambahanCount = data.employees.filter(e => e.status === 'Tambahan').length;
+        const extraText = tambahanCount > 0 ? `, ${tambahanCount} Tambahan` : '';
+        showConfirmModal({
+          title: `Approve Line ${data.line}?`,
+          message: `Anda akan menyetujui data HC Line ${data.line} (${data.employees.length} HC, ${tidakCount} Tidak di Line${extraText}) atas nama Line Spv "${spvName}". Setelah ini data dapat ditinjau oleh APM.`,
+          okText: 'Ya, Approve (Line Spv)',
+          okClass: 'bg-navy-900 hover:bg-navy-800',
+          onConfirm: () => executeSaveSpv(action, spvName)
+        });
+      } else {
+        executeSaveSpv(action, spvName);
+      }
+    }
+
+    async function executeSaveSpv(action, spvName) {
+      const data = appState.currentLineData;
+      const payload = {
+        line: data.line,
+        spvName: spvName,
+        action: action,
+        items: data.employees.map(e => ({
+          no: e.no,
+          noId: e.noId,
+          nama: e.nama,
+          status: e.status,
+          remark: e.remark
+        }))
+      };
+
+      showLoading(true, action === 'APPROVE_SPV' ? 'Memproses Approval Line Spv...' : 'Menyimpan draft...');
+      try {
+        const res = await ApiService.saveLineCheck(payload);
+        appState.currentLineData = res.lineData;
+        appState.summary = res.initialData.summary;
+
+        updateStatusBadges(res.lineData.approval);
+        renderEmployeeList();
+        renderApmSummary();
+        showToast(res.message, 'success');
+      } catch (err) {
+        showToast('Gagal menyimpan data: ' + (err.message || err), 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA TAB 2: DASHBOARD & APPROVAL APM
+     * =========================================================================
+     */
+    function renderApmSummary() {
+      const tbody = document.getElementById('apmSummaryBody');
+      if (!appState.summary.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data Line tersedia.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.summary.map(row => {
+        const safeLine = escapeHtml(row.line);
+        const spvBadge = (row.spvStatus === 'Approved')
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ ${escapeHtml(row.spvName)}</span>
+             <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(row.spvTime)}</div>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${escapeHtml(row.spvStatus)}</span>`;
+
+        const apmBadge = (row.apmStatus === 'Approved')
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">✓ ${escapeHtml(row.apmName)}</span>
+             <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(row.apmTime)}</div>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Menunggu</span>`;
+
+        const canReview = (row.spvStatus === 'Approved');
+        const tambahanCount = row.tambahan || 0;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-3.5 font-extrabold text-navy-900 whitespace-nowrap">${safeLine}</td>
+            <td class="py-3.5 px-3 text-center font-bold text-slate-800">${row.totalHc}</td>
+            <td class="py-3.5 px-3 text-center font-bold text-emerald-700">${row.sesuai}</td>
+            <td class="py-3.5 px-3 text-center font-bold ${row.tidakDiLine > 0 ? 'text-rose-600' : 'text-slate-400'}">${row.tidakDiLine}</td>
+            <td class="py-3.5 px-3 text-center font-bold ${tambahanCount > 0 ? 'text-indigo-600' : 'text-slate-400'}">${tambahanCount > 0 ? '+' + tambahanCount : '0'}</td>
+            <td class="py-3.5 px-3.5 whitespace-nowrap">${spvBadge}</td>
+            <td class="py-3.5 px-3.5 whitespace-nowrap">${apmBadge}</td>
+            <td class="py-3.5 px-3.5 text-center whitespace-nowrap">
+              <button type="button" onclick="openApmReview('${safeLine}')" ${!canReview ? 'disabled' : ''}
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                  canReview
+                    ? 'bg-navy-900 hover:bg-navy-800 text-white shadow-xs'
+                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                }">
+                ${row.apmStatus === 'Approved' ? 'Lihat Detail' : 'Tinjau & Approve'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function openApmReview(lineName) {
+      showLoading(true, `Memuat rincian Line ${lineName}...`);
+      try {
+        const res = await ApiService.getLineData(lineName);
+        appState.apmReviewData = res;
+
+        const card = document.getElementById('apmDetailCard');
+        card.classList.remove('hidden');
+        document.getElementById('apmDetailLine').textContent = res.line;
+        document.getElementById('apmDetailSpvInfo').textContent = `${res.approval.spvName} (${res.approval.spvTime})`;
+
+        const remarks = res.employees.filter(e => e.status === 'Tidak di Line' || e.status === 'Tambahan' || e.remark);
+        const remarksBox = document.getElementById('apmRemarksList');
+
+        if (remarks.length === 0) {
+          remarksBox.className = 'rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-800 font-semibold';
+          remarksBox.innerHTML = `✓ Seluruh (${res.employees.length}) karyawan sesuai berada di Line ${escapeHtml(res.line)}. Tidak ada catatan Remark ataupun karyawan tambahan.`;
+        } else {
+          remarksBox.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm';
+          remarksBox.innerHTML = `
+            <ul class="divide-y divide-slate-200">
+              ${remarks.map(e => {
+                const isExtra = (e.status === 'Tambahan');
+                const badgeClass = isExtra
+                  ? 'bg-indigo-100 text-indigo-800'
+                  : 'bg-rose-100 text-rose-800';
+                const statusTag = isExtra
+                  ? '<span class="ml-1.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-600 text-white">Tambahan</span>'
+                  : '<span class="ml-1.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-600 text-white">Tidak di Line</span>';
+                return `
+                  <li class="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center">
+                      <span class="font-mono text-xs font-bold text-slate-700 mr-1.5">${escapeHtml(e.noId)}</span>
+                      <span class="font-bold text-slate-900">${escapeHtml(e.nama)}</span>
+                      ${statusTag}
+                    </div>
+                    <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-lg ${badgeClass} text-xs font-bold">
+                      Remark: ${escapeHtml(e.remark)}
+                    </span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          `;
+        }
+
+        const isDone = (res.approval.apmStatus === 'Approved');
+        document.getElementById('apmActionForm').classList.toggle('hidden', isDone);
+        const doneBanner = document.getElementById('apmAlreadyApproved');
+        doneBanner.classList.toggle('hidden', !isDone);
+        if (isDone) {
+          doneBanner.innerHTML = `✓ <b>Final Approved oleh APM:</b> ${escapeHtml(res.approval.apmName)} pada ${escapeHtml(res.approval.apmTime)}` +
+            (res.approval.catatanApm ? `<div class="mt-1 text-xs text-emerald-800">Catatan: "${escapeHtml(res.approval.catatanApm)}"</div>` : '');
+        } else {
+          document.getElementById('inputApmName').value = '';
+          document.getElementById('inputApmNote').value = '';
+        }
+
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        showToast('Gagal memuat detail line: ' + (err.message || err), 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function handleApmApprove() {
+      const data = appState.apmReviewData;
+      if (!data) return;
+
+      const apmName = document.getElementById('inputApmName').value.trim();
+      const catatanApm = document.getElementById('inputApmNote').value.trim();
+
+      if (!apmName) {
+        showToast('Harap isi Nama Lengkap APM terlebih dahulu.', 'error');
+        document.getElementById('inputApmName').focus();
+        return;
+      }
+
+      showConfirmModal({
+        title: `Final Approval APM — ${data.line}`,
+        message: `Berikan persetujuan akhir (Final Approve) untuk Line ${data.line} atas nama APM "${apmName}"? Setelah disetujui, data Line ini akan terkunci.`,
+        okText: 'Ya, Final Approve',
+        okClass: 'bg-emerald-600 hover:bg-emerald-700',
+        onConfirm: async () => {
+          showLoading(true, 'Menyimpan Approval APM...');
+          try {
+            const res = await ApiService.approveByApm({
+              line: data.line,
+              apmName,
+              catatanApm
+            });
+            appState.summary = res.initialData.summary;
+
+            if (appState.currentLineData && appState.currentLineData.line === data.line) {
+              appState.currentLineData = res.lineData;
+              updateStatusBadges(res.lineData.approval);
+              renderEmployeeList();
+            }
+
+            renderApmSummary();
+            await openApmReview(data.line);
+            showToast(res.message, 'success');
+          } catch (err) {
+            showToast('Gagal Approve APM: ' + (err.message || err), 'error');
+          } finally {
+            showLoading(false);
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * PRATINJAU FORMULIR, DOWNLOAD PDF (LOGO DI SEBELAH KIRI) & EXPORT EXCEL
+     * =========================================================================
+     */
+    function getHopLunSvgHtml(size = 44) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block; border-radius:50%;">
+          <circle cx="50" cy="50" r="50" fill="#E09AC2" />
+          <g fill="none" stroke="#F4E729" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 23 L23 50 M35 21 L36 50 M23 36 L35 35" />
+            <path d="M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38" />
+            <path d="M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43" />
+            <path d="M29 59 L29 75 L39 75" />
+            <path d="M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57" />
+            <path d="M63 77 L64 60 L75 76 L76 56" />
+          </g>
+        </svg>
+      `;
+    }
+
+    /**
+     * Menggambar Logo Resmi Hop Lun pada PDF (Posisi Kiri Atas)
+     */
+    function drawHopLunLogoPdfLeft(doc, x = 14, y = 8.5, size = 16) {
+      try {
+        const logoPng = createHopLunLogoPng(240, false);
+        doc.addImage(logoPng, 'PNG', x, y, size, size);
+      } catch (e) {
+        // Fallback vektor dasar jika canvas gagal
+        const r = size / 2;
+        const cx = x + r;
+        const cy = y + r;
+        doc.setFillColor(224, 154, 194);
+        doc.circle(cx, cy, r, 'F');
+        doc.setTextColor(244, 231, 41);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(r * 1.15);
+        doc.text('HOP', cx, cy - r * 0.12, { align: 'center' });
+        doc.text('LUN', cx, cy + r * 0.56, { align: 'center' });
+        doc.setTextColor(15, 23, 42);
+      }
+    }
+
+    function generateOfficialFormHtml(lineData) {
+      const rowsHtml = lineData.employees.map(e => {
+        const remarkStyle = e.remark
+          ? (e.status === 'Tambahan' ? 'color:#3730a3; font-weight:600;' : 'color:#be123c; font-weight:600;')
+          : '';
+        return `
+        <tr>
+          <td style="text-align:center; border:1px solid #334155; padding:4px 6px;">${escapeHtml(e.no)}</td>
+          <td style="text-align:center; border:1px solid #334155; padding:4px 6px; font-family:monospace;">${escapeHtml(e.noId)}</td>
+          <td style="border:1px solid #334155; padding:4px 8px;">${escapeHtml(e.nama)}</td>
+          <td style="text-align:center; border:1px solid #334155; padding:4px 6px;">${escapeHtml(e.line)}</td>
+          <td style="border:1px solid #334155; padding:4px 8px; ${remarkStyle}">${escapeHtml(e.remark)}</td>
+        </tr>
+      `;
+      }).join('');
+
+      const spvStamp = lineData.approval.spvStatus === 'Approved'
+        ? `<div style="color:#047857; font-weight:700; font-size:10px; line-height:1.3;">APPROVED<br>${escapeHtml(lineData.approval.spvTime)}</div>`
+        : `<div style="height:26px;"></div>`;
+
+      const apmStamp = lineData.approval.apmStatus === 'Approved'
+        ? `<div style="color:#047857; font-weight:700; font-size:10px; line-height:1.3;">APPROVED<br>${escapeHtml(lineData.approval.apmTime)}</div>`
+        : `<div style="height:26px;"></div>`;
+
+      return `
+        <div style="font-family:Inter, Arial, sans-serif; color:#000;">
+          <!-- Header Formulir: Logo di Sebelah Kiri -->
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #0F2537;">
+            <div style="flex-shrink:0;">${getHopLunSvgHtml(46)}</div>
+            <div>
+              <div style="font-weight:800; font-size:15px; letter-spacing:0.3px; color:#0F2537;">APLIKASI HC SEWING — HC LINE</div>
+              <div style="font-size:12px; color:#334155; margin-top:2px;">Effective per ${escapeHtml(lineData.effectiveDate)} &bull; Line: <b>${escapeHtml(lineData.line)}</b> &bull; Total HC: <b>${lineData.employees.length}</b></div>
+            </div>
+          </div>
+
+          <table class="print-table" style="width:100%; border-collapse:collapse; font-size:11px;">
+            <thead>
+              <tr style="background-color:#0F2537; color:#ffffff;">
+                <th style="border:1px solid #0F2537; padding:6px; width:40px; text-align:center;">NO</th>
+                <th style="border:1px solid #0F2537; padding:6px; width:100px; text-align:center;">NO ID</th>
+                <th style="border:1px solid #0F2537; padding:6px; text-align:center;">NAMA</th>
+                <th style="border:1px solid #0F2537; padding:6px; width:100px; text-align:center;">LINE</th>
+                <th style="border:1px solid #0F2537; padding:6px; width:170px; text-align:center;">Remark</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div style="margin-top:26px; width:100%; max-width:380px;">
+            <div style="text-align:center; font-weight:700; font-size:12px; margin-bottom:16px;">Approve</div>
+            <div style="display:flex; justify-content:space-between; gap:24px;">
+              <div style="flex:1; text-align:center;">
+                <div style="min-height:34px; display:flex; align-items:center; justify-content:center;">${spvStamp}</div>
+                <div style="border-top:1px solid #000; padding-top:4px; font-weight:700; font-size:11px;">${escapeHtml(lineData.approval.spvName || '\u00A0')}</div>
+                <div style="font-size:11px; color:#334155;">Line Spv</div>
+              </div>
+              <div style="flex:1; text-align:center;">
+                <div style="min-height:34px; display:flex; align-items:center; justify-content:center;">${apmStamp}</div>
+                <div style="border-top:1px solid #000; padding-top:4px; font-weight:700; font-size:11px;">${escapeHtml(lineData.approval.apmName || '\u00A0')}</div>
+                <div style="font-size:11px; color:#334155;">APM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFormPreview(source) {
+      const data = (source === 'APM') ? appState.apmReviewData : appState.currentLineData;
+      if (!data) return;
+
+      appState.lastPreviewSource = source;
+      const html = generateOfficialFormHtml(data);
+      document.getElementById('formPreviewBody').innerHTML = html;
+      document.getElementById('printSection').innerHTML = html;
+
+      const modal = document.getElementById('formPreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFormPreview() {
+      const modal = document.getElementById('formPreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Download PDF langsung menggunakan jsPDF + AutoTable (Logo di sebelah KIRI)
+     */
+    function downloadLinePdf(source) {
+      const data = (source === 'APM') ? appState.apmReviewData : appState.currentLineData;
+      if (!data) return;
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library PDF belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        // Header dengan Logo Hop Lun di sebelah KIRI
+        drawHopLunLogoPdfLeft(doc, 14, 9, 16);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(15, 37, 55);
+        doc.text('APLIKASI HC SEWING — HC LINE', 34, 15.5);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(51, 65, 85);
+        doc.text(`Effective per ${data.effectiveDate}   |   Line: ${data.line}   |   Total HC: ${data.employees.length}`, 34, 21.5);
+
+        // Garis pemisah header
+        doc.setDrawColor(15, 37, 55);
+        doc.setLineWidth(0.5);
+        doc.line(14, 27.5, 196, 27.5);
+
+        // Tabel Data Karyawan
+        const bodyRows = data.employees.map(e => [
+          e.no,
+          e.noId,
+          e.nama,
+          e.line,
+          e.remark || ''
+        ]);
+
+        doc.autoTable({
+          startY: 31,
+          head: [['NO', 'NO ID', 'NAMA', 'LINE', 'Remark']],
+          body: bodyRows,
+          theme: 'grid',
+          styles: {
+            font: 'helvetica',
+            fontSize: 8.2,
+            cellPadding: 2,
+            lineColor: [51, 65, 85],
+            lineWidth: 0.2,
+            textColor: [15, 23, 42]
+          },
+          headStyles: {
+            fillColor: [15, 37, 55],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+          },
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 11 },
+            1: { halign: 'center', cellWidth: 25 },
+            2: { cellWidth: 72 },
+            3: { halign: 'center', cellWidth: 24 },
+            4: { cellWidth: 50 }
+          },
+          didParseCell: function (hookData) {
+            if (hookData.section === 'body' && hookData.column.index === 4) {
+              const emp = data.employees[hookData.row.index];
+              if (emp && emp.status === 'Tambahan') {
+                hookData.cell.styles.textColor = [55, 48, 163];
+                hookData.cell.styles.fontStyle = 'bold';
+              } else if (emp && emp.status === 'Tidak di Line') {
+                hookData.cell.styles.textColor = [190, 18, 60];
+                hookData.cell.styles.fontStyle = 'bold';
+              }
+            }
+          }
+        });
+
+        // Blok Approval Line Spv & APM
+        let finalY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 120) + 12;
+        if (finalY > 255) {
+          doc.addPage();
+          finalY = 20;
+        }
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        doc.text('Approve', 62, finalY, { align: 'center' });
+
+        const boxY = finalY + 14;
+        if (data.approval.spvStatus === 'Approved') {
+          doc.setFontSize(8);
+          doc.setTextColor(4, 120, 87);
+          doc.text('APPROVED', 35, boxY - 6, { align: 'center' });
+          doc.setFont('helvetica', 'normal');
+          doc.text(String(data.approval.spvTime || ''), 35, boxY - 2, { align: 'center' });
+        }
+        if (data.approval.apmStatus === 'Approved') {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          doc.setTextColor(4, 120, 87);
+          doc.text('APPROVED', 89, boxY - 6, { align: 'center' });
+          doc.setFont('helvetica', 'normal');
+          doc.text(String(data.approval.apmTime || ''), 89, boxY - 2, { align: 'center' });
+        }
+
+        doc.setDrawColor(15, 23, 42);
+        doc.setLineWidth(0.3);
+        doc.line(16, boxY + 2, 54, boxY + 2);
+        doc.line(70, boxY + 2, 108, boxY + 2);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(15, 23, 42);
+        doc.text(String(data.approval.spvName || '-'), 35, boxY + 6.5, { align: 'center' });
+        doc.text(String(data.approval.apmName || '-'), 89, boxY + 6.5, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text('Line Spv', 35, boxY + 11, { align: 'center' });
+        doc.text('APM', 89, boxY + 11, { align: 'center' });
+
+        const safeLine = data.line.replace(/[^a-zA-Z0-9_-]/g, '_');
+        doc.save(`HC_Sewing_${safeLine}.pdf`);
+        showToast(`File PDF Line ${data.line} berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal membuat PDF: ' + (err.message || err), 'error');
+      }
+    }
+
+    /**
+     * Export Excel (.xlsx) untuk 1 Line (Format Formulir HC Sewing)
+     */
+    function exportLineExcel(source) {
+      const data = (source === 'APM') ? appState.apmReviewData : appState.currentLineData;
+      if (!data) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel (SheetJS) belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      try {
+        const aoa = [
+          ['APLIKASI HC SEWING — HC LINE'],
+          [`Effective per ${data.effectiveDate}`],
+          [],
+          ['NO', 'NO ID', 'NAMA', 'LINE', 'STATUS', 'Remark']
+        ];
+
+        data.employees.forEach(e => {
+          aoa.push([e.no, e.noId, e.nama, e.line, e.status || 'Belum Dicek', e.remark || '']);
+        });
+
+        aoa.push([]);
+        aoa.push(['', 'Approve', '', '']);
+        aoa.push(['', 'Line Spv', 'APM', '']);
+        aoa.push(['', data.approval.spvName || '-', data.approval.apmName || '-', '']);
+        aoa.push([
+          '',
+          data.approval.spvStatus === 'Approved' ? `Approved (${data.approval.spvTime})` : data.approval.spvStatus,
+          data.approval.apmStatus === 'Approved' ? `Approved (${data.approval.apmTime})` : data.approval.apmStatus,
+          ''
+        ]);
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [
+          { wch: 6 },
+          { wch: 15 },
+          { wch: 34 },
+          { wch: 14 },
+          { wch: 16 },
+          { wch: 32 }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        const sheetName = data.line.replace(/[\\/?*[\]:]/g, '_').substring(0, 31);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+
+        const safeLine = data.line.replace(/[^a-zA-Z0-9_-]/g, '_');
+        XLSX.writeFile(wb, `HC_Sewing_${safeLine}.xlsx`);
+        showToast(`Excel (.xlsx) Line ${data.line} berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal export Excel: ' + (err.message || err), 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA TAB 3: REPORT HR & IMPORT DATA XLSB/EXCEL
+     * =========================================================================
+     */
+    async function loadHrReport(showNotice = false) {
+      showLoading(true, 'Menyiapkan data Report HR...');
+      try {
+        const res = await ApiService.getHrReportData();
+        appState.hrData = res;
+        renderHrReport();
+        if (showNotice) showToast('Data Report HR berhasil diperbarui.', 'info');
+      } catch (err) {
+        showToast('Gagal memuat Report HR: ' + (err.message || err), 'error');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function renderHrReport() {
+      const hr = appState.hrData;
+      if (!hr) return;
+
+      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, approvedLines = 0;
+      hr.summary.forEach(s => {
+        totalHc += s.totalHc;
+        sesuai += s.sesuai;
+        tidak += s.tidakDiLine;
+        tambahan += (s.tambahan || 0);
+        if (s.apmStatus === 'Approved') approvedLines++;
+      });
+
+      document.getElementById('hrKpiTotal').textContent = totalHc;
+      document.getElementById('hrKpiSesuai').textContent = sesuai;
+      document.getElementById('hrKpiTidak').textContent = tidak;
+      document.getElementById('hrKpiTambahan').textContent = tambahan;
+      document.getElementById('hrKpiApproved').textContent = `${approvedLines} / ${hr.summary.length}`;
+
+      const lineSelect = document.getElementById('hrFilterLine');
+      const currentVal = lineSelect.value;
+      lineSelect.innerHTML = '<option value="ALL">Semua Line</option>';
+      hr.summary.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.line;
+        opt.textContent = s.line;
+        lineSelect.appendChild(opt);
+      });
+      if ([...lineSelect.options].some(o => o.value === currentVal)) {
+        lineSelect.value = currentVal;
+      }
+
+      renderHrExceptionTable();
+    }
+
+    function renderHrExceptionTable() {
+      const hr = appState.hrData;
+      const tbody = document.getElementById('hrExceptionBody');
+      if (!hr || !tbody) return;
+
+      const filterLine = document.getElementById('hrFilterLine').value;
+      const filterType = document.getElementById('hrFilterType').value;
+
+      const rows = hr.exceptions.filter(e => {
+        if (filterLine !== 'ALL' && e.line !== filterLine) return false;
+        if (filterType !== 'ALL' && e.status !== filterType) return false;
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-slate-400">
+              Belum ada data Exception (Tidak di Line / Tambahan) untuk filter ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(e => {
+        const isExtra = (e.status === 'Tambahan');
+        const badge = isExtra
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">Tambahan</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Tidak di Line</span>';
+        const approvalBadge = e.apmStatus === 'Approved'
+          ? '<span class="text-emerald-700 font-bold">✓ Final (APM)</span>'
+          : (e.spvStatus === 'Approved'
+            ? '<span class="text-amber-600 font-semibold">Spv Approved</span>'
+            : '<span class="text-slate-400">Draft / Pending</span>');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-bold text-navy-900 whitespace-nowrap">${escapeHtml(e.line)}</td>
+            <td class="py-3 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(e.noId)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(e.nama)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${badge}</td>
+            <td class="py-3 px-3 font-medium ${isExtra ? 'text-indigo-800' : 'text-rose-700'}">${escapeHtml(e.remark)}</td>
+            <td class="py-3 px-3 text-xs whitespace-nowrap">${approvalBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Export Report HR Lengkap Multi-Sheet (.xlsx)
+     */
+    async function exportHrExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat.', 'error');
+        return;
+      }
+      if (!appState.hrData) {
+        await loadHrReport(false);
+      }
+      const hr = appState.hrData;
+      if (!hr) return;
+
+      try {
+        const wb = XLSX.utils.book_new();
+
+        const sumAoa = [
+          ['REPORT HR — SUMMARY HC SEWING PER LINE'],
+          [`Effective per ${hr.effectiveDate}`],
+          [],
+          ['LINE', 'TOTAL HC', 'DI LINE (SESUAI)', 'TIDAK DI LINE', 'TAMBAHAN', 'BELUM DICEK', 'LINE SPV', 'STATUS SPV', 'APM', 'STATUS APM']
+        ];
+        hr.summary.forEach(s => {
+          sumAoa.push([
+            s.line, s.totalHc, s.sesuai, s.tidakDiLine, s.tambahan || 0, s.belumDicek,
+            s.spvName || '-', s.spvStatus, s.apmName || '-', s.apmStatus
+          ]);
+        });
+        const ws1 = XLSX.utils.aoa_to_sheet(sumAoa);
+        ws1['!cols'] = [
+          { wch: 14 }, { wch: 11 }, { wch: 16 }, { wch: 14 }, { wch: 12 }, { wch: 13 },
+          { wch: 20 }, { wch: 12 }, { wch: 20 }, { wch: 12 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws1, 'Summary_Per_Line');
+
+        const excAoa = [
+          ['HR EXCEPTION REPORT (TIDAK DI LINE & TAMBAHAN)'],
+          [`Effective per ${hr.effectiveDate}`],
+          [],
+          ['LINE', 'NO ID', 'NAMA', 'KATEGORI', 'REMARK', 'SPV STATUS', 'APM STATUS']
+        ];
+        hr.exceptions.forEach(e => {
+          excAoa.push([e.line, e.noId, e.nama, e.status, e.remark, e.spvStatus, e.apmStatus]);
+        });
+        const ws2 = XLSX.utils.aoa_to_sheet(excAoa);
+        ws2['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 32 }, { wch: 15 }, { wch: 34 }, { wch: 13 }, { wch: 13 }];
+        XLSX.utils.book_append_sheet(wb, ws2, 'HR_Exception_Report');
+
+        const allAoa = [
+          ['NO', 'NO ID', 'NAMA', 'LINE', 'STATUS', 'REMARK', 'CHECKED BY', 'LAST UPDATED']
+        ];
+        hr.allEmployees.forEach(e => {
+          allAoa.push([e.no, e.noId, e.nama, e.line, e.status || 'Belum Dicek', e.remark || '', e.checkedBy || '', e.lastUpdated || '']);
+        });
+        const ws3 = XLSX.utils.aoa_to_sheet(allAoa);
+        ws3['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 32 }, { wch: 14 }, { wch: 15 }, { wch: 30 }, { wch: 18 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, ws3, 'Master_All_HC');
+
+        const logAoa = [
+          ['EFFECTIVE DATE', 'LINE', 'LINE SPV', 'STATUS SPV', 'WAKTU SPV', 'APM', 'STATUS APM', 'WAKTU APM', 'CATATAN APM']
+        ];
+        hr.summary.forEach(s => {
+          logAoa.push([
+            hr.effectiveDate, s.line, s.spvName || '-', s.spvStatus, s.spvTime || '-',
+            s.apmName || '-', s.apmStatus, s.apmTime || '-', s.catatanApm || ''
+          ]);
+        });
+        const ws4 = XLSX.utils.aoa_to_sheet(logAoa);
+        ws4['!cols'] = [{ wch: 15 }, { wch: 14 }, { wch: 20 }, { wch: 12 }, { wch: 18 }, { wch: 20 }, { wch: 12 }, { wch: 18 }, { wch: 28 }];
+        XLSX.utils.book_append_sheet(wb, ws4, 'Log_Approval');
+
+        const safeDate = String(hr.effectiveDate || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+        XLSX.writeFile(wb, `Report_HR_HC_Sewing_${safeDate}.xlsx`);
+        showToast('Report HR Lengkap (4 Sheet .xlsx) berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Gagal export Report HR Excel: ' + (err.message || err), 'error');
+      }
+    }
+
+    /**
+     * Download PDF Report HR (Logo Hop Lun di sebelah KIRI)
+     */
+    async function downloadHrReportPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library PDF belum termuat.', 'error');
+        return;
+      }
+      if (!appState.hrData) {
+        await loadHrReport(false);
+      }
+      const hr = appState.hrData;
+      if (!hr) return;
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        // Header dengan Logo Hop Lun di sebelah KIRI
+        drawHopLunLogoPdfLeft(doc, 14, 8.5, 16);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(15, 37, 55);
+        doc.text('REPORT HR — REKAPITULASI & EXCEPTION HC SEWING', 34, 15);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(51, 65, 85);
+        doc.text(`Hop Lun   |   Effective per ${hr.effectiveDate}   |   Dicetak: ${formatNowLocal()}`, 34, 21);
+
+        // Garis pemisah header
+        doc.setDrawColor(15, 37, 55);
+        doc.setLineWidth(0.5);
+        doc.line(14, 27, 283, 27);
+
+        // Tabel 1: Summary Per Line
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(15, 37, 55);
+        doc.text('1. Ringkasan Per Line', 14, 33);
+
+        doc.autoTable({
+          startY: 36,
+          head: [['LINE', 'TOTAL HC', 'SESUAI', 'TIDAK DI LINE', 'TAMBAHAN', 'BELUM', 'LINE SPV', 'APM']],
+          body: hr.summary.map(s => [
+            s.line, s.totalHc, s.sesuai, s.tidakDiLine, s.tambahan || 0, s.belumDicek,
+            `${s.spvName || '-'} (${s.spvStatus})`,
+            `${s.apmName || '-'} (${s.apmStatus})`
+          ]),
+          theme: 'grid',
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [15, 37, 55], textColor: [255, 255, 255] }
+        });
+
+        // Tabel 2: Exception Report
+        let nextY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 75) + 10;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(190, 18, 60);
+        doc.text(`2. Daftar Exception HC (Tidak di Line & Tambahan) — Total: ${hr.exceptions.length}`, 14, nextY);
+
+        doc.autoTable({
+          startY: nextY + 3,
+          head: [['LINE', 'NO ID', 'NAMA KARYAWAN', 'KATEGORI', 'REMARK', 'STATUS APM']],
+          body: hr.exceptions.length > 0
+            ? hr.exceptions.map(e => [e.line, e.noId, e.nama, e.status, e.remark, e.apmStatus])
+            : [['-', '-', 'Tidak ada selisih / exception HC.', '-', '-', '-']],
+          theme: 'grid',
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [15, 37, 55], textColor: [255, 255, 255] }
+        });
+
+        const safeDate = String(hr.effectiveDate || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+        doc.save(`Report_HR_HC_Sewing_${safeDate}.pdf`);
+        showToast('PDF Report HR berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Gagal membuat PDF Report HR: ' + (err.message || err), 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * FITUR UPLOAD LANGSUNG FILE XLSB / EXCEL
+     * Sheet: "Attend"
+     * Filter: "NEW POSITION / TITLE" mengandung "SEWING OPERATOR"
+     * Ambil: NewIDNo | NAME | SECTION
+     * =========================================================================
+     */
+    function triggerFolderUpload() {
+      const input = document.getElementById('importFileInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function normalizeHeaderText(val) {
+      return String(val ?? '')
+        .replace(/[\r\n]+/g, ' ')
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, ' ');
+    }
+
+    function normalizeHeaderCompact(val) {
+      return normalizeHeaderText(val).replace(/[^A-Z0-9]/g, '');
+    }
+
+    function detectAttendColumns(matrix) {
+      const scoreIdCol = (h, c) => {
+        if (c === 'NEWIDNO' || h === 'NEW ID NO' || h === 'NEW ID. NO') return 3;
+        if (c === 'NEWID' || (h.includes('NEW') && h.includes('ID') && h.includes('NO'))) return 2;
+        if (['NOID', 'IDNO', 'ID', 'EMPID', 'EMPLOYEEID', 'EMPLID', 'NIK', 'BADGE', 'BADGENO', 'NOBADGE', 'IDNUMBER', 'WORKERID', 'STAFFID', 'EMPNO'].includes(c)) return 1;
+        return 0;
+      };
+
+      const scoreNameCol = (h, c) => {
+        if (h === 'NAME' || h === 'NAMA') return 3;
+        if (['NAMA KARYAWAN', 'EMPLOYEE NAME', 'WORKER NAME', 'FULL NAME', 'EMP NAME', 'NAME OF WORKER', 'EMPLOYEES NAME'].includes(h)) return 2;
+        if (c === 'NAME' || c === 'NAMA') return 1;
+        return 0;
+      };
+
+      const scoreSectionCol = (h, c) => {
+        if (h === 'SECTION') return 3;
+        if (['SECTION / LINE', 'SECTION/LINE', 'LINE', 'KODE LINE', 'SEWING LINE', 'SUB SECTION', 'SEC', 'BAGIAN'].includes(h)) return 2;
+        if (c === 'SECTION') return 1;
+        return 0;
+      };
+
+      const scorePosCol = (h, c) => {
+        if (h === 'NEW POSITION / TITLE' || h === 'NEW POSITION/TITLE' || c === 'NEWPOSITIONTITLE') return 3;
+        if (c === 'NEWPOSITION' || (h.includes('NEW') && (h.includes('POSITION') || h.includes('TITLE')))) return 2;
+        if (['POSITION / TITLE', 'POSITION/TITLE', 'POSITION', 'POSISI', 'JABATAN', 'JOB TITLE', 'JOB POSITION', 'TITLE', 'DESIGNATION'].includes(h)) return 1;
+        return 0;
+      };
+
+      const evaluateRowHeaders = (headerTexts) => {
+        const best = {
+          noId: { idx: -1, score: 0 },
+          nama: { idx: -1, score: 0 },
+          section: { idx: -1, score: 0 },
+          position: { idx: -1, score: 0 }
+        };
+
+        for (let col = 0; col < headerTexts.length; col++) {
+          const h = headerTexts[col];
+          if (!h) continue;
+          const c = normalizeHeaderCompact(h);
+
+          const sId = scoreIdCol(h, c);
+          if (sId > best.noId.score) best.noId = { idx: col, score: sId };
+
+          const sName = scoreNameCol(h, c);
+          if (sName > best.nama.score) best.nama = { idx: col, score: sName };
+
+          const sSec = scoreSectionCol(h, c);
+          if (sSec > best.section.score) best.section = { idx: col, score: sSec };
+
+          const sPos = scorePosCol(h, c);
+          if (sPos > best.position.score) best.position = { idx: col, score: sPos };
+        }
+
+        if (best.noId.idx !== -1 && best.nama.idx !== -1 && best.section.idx !== -1 && best.position.idx !== -1) {
+          return {
+            noId: best.noId.idx,
+            nama: best.nama.idx,
+            section: best.section.idx,
+            position: best.position.idx,
+            totalScore: best.noId.score + best.nama.score + best.section.score + best.position.score,
+            matchedNames: {
+              noId: headerTexts[best.noId.idx],
+              nama: headerTexts[best.nama.idx],
+              section: headerTexts[best.section.idx],
+              position: headerTexts[best.position.idx]
+            }
+          };
+        }
+        return null;
+      };
+
+      const maxScan = Math.min(matrix.length, 45);
+      let bestMatch = null;
+
+      for (let i = 0; i < maxScan; i++) {
+        const row = (matrix[i] || []).map(normalizeHeaderText);
+        const found = evaluateRowHeaders(row);
+        if (found && (!bestMatch || found.totalScore > bestMatch.totalScore)) {
+          bestMatch = { ...found, dataStartRow: i + 1 };
+        }
+      }
+
+      if (bestMatch) return bestMatch;
+
+      for (let i = 0; i < maxScan - 1; i++) {
+        const r1 = (matrix[i] || []).map(normalizeHeaderText);
+        const r2 = (matrix[i + 1] || []).map(normalizeHeaderText);
+        const maxCols = Math.max(r1.length, r2.length);
+        const combinedHeaders = [];
+
+        for (let col = 0; col < maxCols; col++) {
+          const v1 = r1[col] || '';
+          const v2 = r2[col] || '';
+          if (v1 && v2 && v1 !== v2) {
+            combinedHeaders.push(`${v1} ${v2}`.trim());
+          } else {
+            combinedHeaders.push(v2 || v1);
+          }
+        }
+
+        const found = evaluateRowHeaders(combinedHeaders);
+        if (found && (!bestMatch || found.totalScore > bestMatch.totalScore)) {
+          bestMatch = { ...found, dataStartRow: i + 2 };
+        }
+      }
+
+      return bestMatch;
+    }
+
+    function showImportErrorBox(htmlMsg) {
+      const box = document.getElementById('importErrorBox');
+      if (!box) return;
+      box.innerHTML = htmlMsg;
+      box.classList.remove('hidden');
+    }
+
+    function hideImportErrorBox() {
+      const box = document.getElementById('importErrorBox');
+      if (!box) return;
+      box.innerHTML = '';
+      box.classList.add('hidden');
+    }
+
+    function handleImportFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      hideImportErrorBox();
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Library pembaca Excel/XLSB belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      showLoading(true, `Membaca "${file.name}" (Sheet Attend)...`);
+      const reader = new FileReader();
+
+      reader.onerror = function () {
+        showLoading(false);
+        showToast('Gagal membaca file dari perangkat Anda.', 'error');
+      };
+
+      reader.onload = function (e) {
+        setTimeout(() => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, {
+              type: 'array',
+              cellDates: false,
+              cellFormula: false,
+              cellHTML: false,
+              cellStyles: false
+            });
+            const sheetNames = workbook.SheetNames || [];
+
+            let targetSheetName = sheetNames.find(s => s.trim().toLowerCase() === 'attend');
+            if (!targetSheetName) {
+              targetSheetName = sheetNames.find(s => s.trim().toLowerCase().includes('attend'));
+            }
+
+            if (!targetSheetName) {
+              showLoading(false);
+              showImportErrorBox(
+                `<b>Sheet "Attend" tidak ditemukan</b> pada file <b>${escapeHtml(file.name)}</b>.<br>` +
+                `Sheet yang tersedia di file ini: <span class="font-mono font-bold">${escapeHtml(sheetNames.join(', ') || '(kosong)')}</span>.`
+              );
+              showToast('Sheet "Attend" tidak ditemukan di dalam file.', 'error');
+              event.target.value = '';
+              return;
+            }
+
+            const sheet = workbook.Sheets[targetSheetName];
+            const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const colMap = detectAttendColumns(rawMatrix);
+
+            if (!colMap) {
+              showLoading(false);
+              const sampleHeaders = [];
+              for (let r = 0; r < Math.min(rawMatrix.length, 12); r++) {
+                const cells = (rawMatrix[r] || []).map(normalizeHeaderText).filter(Boolean);
+                if (cells.length >= 3) {
+                  sampleHeaders.push(`Baris ${r + 1}: ${cells.slice(0, 12).join(' | ')}`);
+                  if (sampleHeaders.length >= 3) break;
+                }
+              }
+              showImportErrorBox(
+                `<b>Kolom wajib tidak lengkap di Sheet "${escapeHtml(targetSheetName)}"</b>.<br>` +
+                `Pastikan terdapat kolom <b>NewIDNo</b>, <b>NAME</b>, <b>SECTION</b>, dan <b>NEW POSITION / TITLE</b>.` +
+                (sampleHeaders.length ? `<div class="mt-2 font-mono text-[11px] text-rose-700">${sampleHeaders.map(escapeHtml).join('<br>')}</div>` : '')
+              );
+              showToast('Header kolom (NewIDNo, NAME, SECTION, NEW POSITION / TITLE) tidak ditemukan di sheet Attend.', 'error');
+              event.target.value = '';
+              return;
+            }
+
+            const parsedRows = [];
+            const lineCounter = {};
+            const dedupeSet = new Set();
+            const samplePositions = new Set();
+            const matchedPositions = new Set();
+            let skippedOtherPosition = 0;
+
+            for (let i = colMap.dataStartRow; i < rawMatrix.length; i++) {
+              const row = rawMatrix[i];
+              if (!row || row.length === 0) continue;
+
+              const noId = String(row[colMap.noId] ?? '').trim().toUpperCase();
+              const nama = String(row[colMap.nama] ?? '').trim().toUpperCase();
+              const section = String(row[colMap.section] ?? '').trim();
+              const posRaw = String(row[colMap.position] ?? '').trim();
+              const posNorm = normalizeHeaderText(posRaw);
+
+              if (!noId || !nama || !section) continue;
+              if (posRaw) samplePositions.add(posRaw);
+
+              if (!posNorm.includes('SEWING OPERATOR') && !posNorm.includes('OPERATOR SEWING')) {
+                skippedOtherPosition++;
+                continue;
+              }
+
+              if (posRaw) matchedPositions.add(posRaw);
+
+              const uniqueKey = `${section.toUpperCase()}__${noId}`;
+              if (dedupeSet.has(uniqueKey)) continue;
+              dedupeSet.add(uniqueKey);
+
+              lineCounter[section] = (lineCounter[section] || 0) + 1;
+              parsedRows.push({
+                no: String(lineCounter[section]),
+                noId: noId,
+                nama: nama,
+                line: section
+              });
+            }
+
+            showLoading(false);
+
+            if (parsedRows.length === 0) {
+              const contohPos = Array.from(samplePositions).slice(0, 15).join(', ') || '(kosong)';
+              showImportErrorBox(
+                `<b>Tidak ditemukan baris dengan kolom "${escapeHtml(colMap.matchedNames.position)}" mengandung "SEWING OPERATOR"</b> di Sheet <b>${escapeHtml(targetSheetName)}</b> ` +
+                `(${skippedOtherPosition} baris posisi lain dilewati).<br>` +
+                `Contoh isi kolom posisi yang terbaca: <span class="font-mono">${escapeHtml(contohPos)}</span>`
+              );
+              showToast('Tidak ada data mengandung "SEWING OPERATOR" pada kolom posisi.', 'error');
+              event.target.value = '';
+              return;
+            }
+
+            appState.pendingImportRows = parsedRows;
+            const uniqueSections = Object.keys(lineCounter).sort();
+            const posListLabel = Array.from(matchedPositions).join(', ');
+
+            document.getElementById('importPreviewSummary').innerHTML =
+              `Sheet "${escapeHtml(targetSheetName)}" &bull; <b>${parsedRows.length} Sewing Operator</b> pada <b>${uniqueSections.length} Section</b> (${skippedOtherPosition} posisi lain otomatis dilewati)` +
+              (posListLabel ? `<div class="text-[11px] font-medium text-indigo-700 mt-0.5">Posisi masuk: ${escapeHtml(posListLabel)}</div>` : '');
+
+            document.getElementById('importPreviewBody').innerHTML = parsedRows.slice(0, 15).map(r => `
+              <tr>
+                <td class="py-1.5 px-3 text-slate-500">${escapeHtml(r.no)}</td>
+                <td class="py-1.5 px-3 font-mono font-bold">${escapeHtml(r.noId)}</td>
+                <td class="py-1.5 px-3">${escapeHtml(r.nama)}</td>
+                <td class="py-1.5 px-3 font-semibold text-navy-900">${escapeHtml(r.line)}</td>
+              </tr>
+            `).join('') + (parsedRows.length > 15
+              ? `<tr><td colspan="4" class="py-2 px-3 text-center text-slate-400 italic">... dan ${parsedRows.length - 15} data Sewing Operator lainnya siap disimpan</td></tr>`
+              : '');
+
+            document.getElementById('importPreviewArea').classList.remove('hidden');
+            showToast(`Berhasil memfilter ${parsedRows.length} Sewing Operator dari Sheet "${targetSheetName}"!`, 'success');
+          } catch (err) {
+            showLoading(false);
+            showImportErrorBox(`<b>Gagal memproses file:</b> ${escapeHtml(err.message || err)}`);
+            showToast('Gagal membaca file XLSB/Excel: ' + (err.message || err), 'error');
+          }
+        }, 50);
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function cancelImportPreview() {
+      appState.pendingImportRows = [];
+      document.getElementById('importFileInput').value = '';
+      document.getElementById('importPreviewArea').classList.add('hidden');
+      hideImportErrorBox();
+    }
+
+    function confirmExecuteImport() {
+      if (!appState.pendingImportRows.length) return;
+      const mode = document.getElementById('importMode').value;
+      const effDate = document.getElementById('importEffDate').value.trim() || appState.effectiveDate;
+
+      showConfirmModal({
+        title: mode === 'REPLACE' ? 'Ganti Semua Data Periode Baru?' : 'Tambahkan Data ke Master?',
+        message: mode === 'REPLACE'
+          ? `Anda akan mengganti seluruh database HC Sewing dengan ${appState.pendingImportRows.length} Sewing Operator baru (Effective per ${effDate}) dan mereset status approval sebelumnya. Lanjutkan?`
+          : `Anda akan menggabungkan ${appState.pendingImportRows.length} data Sewing Operator ke database yang sudah ada (Effective per ${effDate}). Lanjutkan?`,
+        okText: 'Ya, Simpan Database',
+        okClass: 'bg-indigo-600 hover:bg-indigo-700',
+        onConfirm: async () => {
+          showLoading(true, 'Menyimpan database Sewing Operator...');
+          try {
+            const res = await ApiService.importMasterData({
+              effectiveDate: effDate,
+              mode: mode,
+              rows: appState.pendingImportRows
+            });
+
+            cancelImportPreview();
+            appState.effectiveDate = res.initialData.effectiveDate;
+            appState.lines = res.initialData.lines;
+            appState.summary = res.initialData.summary;
+            appState.hrData = res.hrData;
+
+            document.getElementById('headerEffDate').textContent = appState.effectiveDate;
+            const selector = document.getElementById('lineSelector');
+            selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
+            appState.lines.forEach(line => {
+              const opt = document.createElement('option');
+              opt.value = line;
+              opt.textContent = line;
+              selector.appendChild(opt);
+            });
+            appState.currentLineData = null;
+            document.getElementById('emptyLineState').classList.remove('hidden');
+            document.getElementById('lineWorkspace').classList.add('hidden');
+
+            renderHrReport();
+            renderApmSummary();
+            showToast(res.message, 'success');
+          } catch (err) {
+            showToast('Gagal menyimpan import: ' + (err.message || err), 'error');
+          } finally {
+            showLoading(false);
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
