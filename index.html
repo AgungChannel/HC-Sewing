@@ -121,11 +121,46 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
 
-  <!-- ==================== LOADING OVERLAY ==================== -->
-  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white px-6 py-4 rounded-2xl shadow-2xl border border-slate-100 flex items-center gap-3.5">
-      <div class="spinner"></div>
-      <span id="loadingText" class="text-sm font-semibold text-slate-700">Memuat data...</span>
+  <!-- ==================== LOADING OVERLAY / MEMBUAT DATABASE (DENGAN PROGRESS %) ==================== -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-navy-900/90 backdrop-blur-sm z-50 hidden items-center justify-center p-5 no-print transition-opacity duration-300">
+    <div class="bg-white w-full max-w-xs sm:max-w-sm px-5 py-6 rounded-3xl shadow-2xl border border-slate-200/80 text-center space-y-4">
+      <!-- Logo & Judul saat Membuat Database -->
+      <div id="loadingBrandWrap" class="flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-full shadow-md ring-4 ring-navy-900/10 overflow-hidden bg-[#E09AC2]">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Hop Lun">
+            <circle cx="50" cy="50" r="50" fill="#E09AC2" />
+            <g fill="none" stroke="#F4E729" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 23 L23 50 M35 21 L36 50 M23 36 L35 35" />
+              <path d="M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38" />
+              <path d="M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43" />
+              <path d="M29 59 L29 75 L39 75" />
+              <path d="M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57" />
+              <path d="M63 77 L64 60 L75 76 L76 56" />
+            </g>
+          </svg>
+        </div>
+        <div class="text-xs font-extrabold tracking-wider text-navy-900 uppercase">APLIKASI HC SEWING</div>
+      </div>
+
+      <!-- Spinner + Status Teks -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center justify-center gap-2.5">
+          <div class="spinner shrink-0"></div>
+          <span id="loadingText" class="text-sm sm:text-base font-extrabold text-slate-800">Membuat Database...</span>
+        </div>
+        <p id="loadingSubText" class="text-xs text-slate-500">Menyiapkan data Section &amp; karyawan...</p>
+      </div>
+
+      <!-- Progress Bar & Persentase Loading -->
+      <div id="loadingProgressWrap" class="space-y-1.5 pt-1">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">Progres Database</span>
+          <span id="loadingPercent" class="text-navy-900 tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+          <div id="loadingProgressBar" class="h-full bg-gradient-to-r from-navy-900 via-blue-600 to-emerald-500 rounded-full transition-all duration-200" style="width: 0%;"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -333,8 +368,11 @@
 
         <!-- Tab Navigasi Desktop & Tablet -->
         <nav class="hidden md:flex bg-slate-900/50 p-1 rounded-xl border border-white/10">
-          <button type="button" id="tabSpv" onclick="switchTab('SPV')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition">
-            1. Cek Data (Line Spv)
+          <button type="button" id="tabDash" onclick="switchTab('DASH')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition">
+            Dashboard
+          </button>
+          <button type="button" id="tabSpv" onclick="switchTab('SPV')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition">
+            1. Cek Line (Spv)
           </button>
           <button type="button" id="tabApm" onclick="switchTab('APM')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition">
             2. Approval (APM)
@@ -349,10 +387,154 @@
   </header>
 
   <!-- ==================== KONTEN UTAMA ==================== -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5 pb-24 md:pb-12 no-print">
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5 sm:py-5 pb-24 md:pb-12 no-print">
+
+    <!-- ==================== TAB 0: DASHBOARD TAMPILAN AWAL ==================== -->
+    <section id="viewDash" class="space-y-3 sm:space-y-4">
+
+      <!-- Banner Ringkasan Aplikasi & Progres Global -->
+      <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white rounded-2xl shadow-md p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10.5px] font-bold mb-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Database Siap</span>
+            </div>
+            <h2 class="text-base sm:text-xl font-extrabold tracking-tight leading-snug">Dashboard HC Sewing</h2>
+            <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+              Periode Effective: <b id="dashEffDate" class="text-amber-300">-</b> &bull; <span id="dashTotalLines" class="font-semibold text-white">0</span> Section / Line
+            </p>
+          </div>
+          <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition shrink-0">
+            ↻ Sync
+          </button>
+        </div>
+
+        <!-- Progres Pengecekan Global -->
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs font-semibold">
+            <span class="text-slate-200">Progres Pengecekan Keseluruhan</span>
+            <span id="dashProgressText" class="text-amber-300 font-bold tabular-nums">0% (0 / 0 HC)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900/50 rounded-full overflow-hidden">
+            <div id="dashProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] sm:text-xs text-slate-300 pt-0.5">
+            <span>Spv Approved: <b id="dashSpvApproved" class="text-emerald-300 tabular-nums">0 / 0</b></span>
+            <span>Final APM: <b id="dashApmApproved" class="text-sky-300 tabular-nums">0 / 0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Kartu KPI Global (1 Baris Rapi di HP) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4">
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
+          <div class="bg-slate-50 px-1.5 py-2 sm:p-3 rounded-xl border border-slate-200/80 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-slate-500 truncate">
+              <span class="sm:hidden">Total</span><span class="hidden sm:inline">Total HC</span>
+            </div>
+            <div id="dashStatTotal" class="text-base sm:text-2xl font-extrabold text-slate-800 tabular-nums mt-0.5 leading-tight">0</div>
+          </div>
+          <div class="bg-emerald-50 px-1.5 py-2 sm:p-3 rounded-xl border border-emerald-200/80 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-emerald-700 truncate">
+              <span class="sm:hidden">Di Line</span><span class="hidden sm:inline">Di Line</span>
+            </div>
+            <div id="dashStatSesuai" class="text-base sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5 leading-tight">0</div>
+          </div>
+          <div class="bg-rose-50 px-1.5 py-2 sm:p-3 rounded-xl border border-rose-200/80 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-rose-700 truncate">
+              <span class="sm:hidden">Tidak</span><span class="hidden sm:inline">Tidak di Line</span>
+            </div>
+            <div id="dashStatTidak" class="text-base sm:text-2xl font-extrabold text-rose-700 tabular-nums mt-0.5 leading-tight">0</div>
+          </div>
+          <div class="bg-indigo-50 px-1.5 py-2 sm:p-3 rounded-xl border border-indigo-200/80 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-indigo-700 truncate">
+              <span class="sm:hidden">Tamb.</span><span class="hidden sm:inline">Tambahan</span>
+            </div>
+            <div id="dashStatTambahan" class="text-base sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5 leading-tight">0</div>
+          </div>
+          <div class="bg-amber-50 px-1.5 py-2 sm:p-3 rounded-xl border border-amber-200/80 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-amber-700 truncate">
+              <span class="sm:hidden">Belum</span><span class="hidden sm:inline">Belum Dicek</span>
+            </div>
+            <div id="dashStatBelum" class="text-base sm:text-2xl font-extrabold text-amber-700 tabular-nums mt-0.5 leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Menu Cepat (3 Kolom Sejajar di HP & Desktop) -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <button type="button" onclick="switchTab('SPV')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-xs sm:text-sm text-navy-900 leading-tight">Cek Line</div>
+            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Pengecekan Spv</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="switchTab('APM')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">Approval</div>
+            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Verifikasi APM</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="switchTab('HR')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">Report HR 🔒</div>
+            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Rekap &amp; Import</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Daftar Cepat Section / Line (Klik Langsung untuk Cek Line) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Pilih Cepat Section / Line</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500">Ketuk salah satu Line di bawah untuk langsung mengecek data karyawan.</p>
+          </div>
+        </div>
+
+        <!-- Cari Line Cepat di Dashboard (1 Baris Rapi di HP) -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+          <input type="text" id="dashSearchLine" oninput="renderDashboard()" placeholder="Cari kode Section / Line (misal: M-A01)..."
+            class="w-full border border-slate-300 bg-slate-50 focus:bg-white rounded-xl pl-9 pr-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+        </div>
+
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="flex items-center bg-navy-900 text-white text-[10.5px] sm:text-xs font-bold uppercase tracking-wider px-3 py-2.5 gap-2">
+            <div class="flex-1 min-w-0">Section / Line</div>
+            <div class="w-24 sm:w-32 text-center shrink-0">Status</div>
+            <div class="w-16 sm:w-24 text-center shrink-0">Buka</div>
+          </div>
+          <div id="dashLineListBody" class="divide-y divide-slate-200 bg-white max-h-[380px] overflow-y-auto">
+            <!-- Dirender via JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
 
     <!-- ==================== TAB 1: PENGECEKAN LINE SPV ==================== -->
-    <section id="viewSpv" class="space-y-3 sm:space-y-4">
+    <section id="viewSpv" class="hidden space-y-3 sm:space-y-4">
 
       <!-- Panel Pilih Line & Status Approval (Ringkas & Rapi di HP) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5">
@@ -464,24 +646,37 @@
           </div>
         </div>
 
-        <!-- Toolbar Pencarian, Filter & Aksi Cepat -->
-        <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-2.5 sm:gap-3 justify-between items-stretch lg:items-center">
-          <div class="flex flex-col sm:flex-row gap-2 sm:gap-2.5 flex-1">
-            <input type="text" id="searchInput" oninput="renderEmployeeList()" placeholder="Cari No ID atau Nama karyawan..." class="w-full sm:flex-1 border border-slate-300 rounded-xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-            <select id="filterStatus" onchange="renderEmployeeList()" class="border border-slate-300 rounded-xl px-3 sm:px-3.5 py-2 sm:py-2.5 text-base sm:text-sm bg-white font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">Semua Status</option>
-              <option value="BELUM">Belum Dicek</option>
-              <option value="SESUAI">Di Line (Sesuai)</option>
-              <option value="TIDAK">Tidak di Line</option>
-              <option value="TAMBAHAN">Karyawan Tambahan</option>
-            </select>
+        <!-- Toolbar Pencarian No ID / Nama, Filter & Aksi Cepat (Ringkas 1 Baris di HP) -->
+        <div class="bg-white p-2.5 sm:p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-2 sm:gap-3 justify-between items-stretch lg:items-center">
+          <div class="grid grid-cols-12 gap-1.5 sm:gap-2.5 flex-1">
+            <!-- Input Cari No ID / Nama dengan Ikon & Tombol Hapus -->
+            <div class="col-span-7 sm:col-span-8 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+              <input type="text" id="searchInput" oninput="onSearchEmployeeInput()" placeholder="Cari No ID / Nama..."
+                class="w-full border border-slate-300 bg-slate-50 focus:bg-white rounded-xl pl-8 sm:pl-9 pr-7 py-2 text-[13px] sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+              <button type="button" id="btnClearSearch" onclick="clearSearchInput()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-[10px] font-bold items-center justify-center">
+                ✕
+              </button>
+            </div>
+            <!-- Filter Status -->
+            <div class="col-span-5 sm:col-span-4">
+              <select id="filterStatus" onchange="renderEmployeeList()" class="w-full border border-slate-300 rounded-xl px-2 sm:px-3 py-2 text-[13px] sm:text-sm bg-white font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 truncate">
+                <option value="ALL">Semua</option>
+                <option value="BELUM">Belum Dicek</option>
+                <option value="SESUAI">Di Line</option>
+                <option value="TIDAK">Tidak di Line</option>
+                <option value="TAMBAHAN">Tambahan</option>
+              </select>
+            </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
-            <button type="button" id="btnAddEmployee" onclick="openAddEmployeeModal()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap text-center">
+          <div class="grid grid-cols-2 sm:flex gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="btnAddEmployee" onclick="openAddEmployeeModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap text-center">
               + Tambah
             </button>
-            <button type="button" id="btnMarkAll" onclick="markAllSesuai()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition whitespace-nowrap text-center">
+            <button type="button" id="btnMarkAll" onclick="markAllSesuai()" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition whitespace-nowrap text-center">
               ✓ Semua Di Line
             </button>
           </div>
@@ -553,22 +748,22 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rekap Approval Seluruh Line</h2>
             <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
               Line yang telah di-Approve Line Spv siap diberi <b>Final Approval APM</b>.
-            </p>
+        <!-- Pencarian & Filter Line APM (1 Baris Rapi di HP) -->
+        <div class="grid grid-cols-12 gap-1.5 sm:gap-2">
+          <div class="col-span-7 sm:col-span-7 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+            </svg>
+            <input type="text" id="apmSearchInput" oninput="renderApmSummary()" placeholder="Cari Line / Spv..." class="w-full border border-slate-300 bg-slate-50 focus:bg-white rounded-xl pl-8 sm:pl-9 pr-2.5 py-2 text-[13px] sm:text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
-          <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
-            Muat Ulang
-          </button>
-        </div>
-
-        <!-- Pencarian & Filter Line APM -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input type="text" id="apmSearchInput" oninput="renderApmSummary()" placeholder="Cari kode Line / nama Spv..." class="sm:col-span-7 border border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-          <select id="apmFilterStatus" onchange="renderApmSummary()" class="sm:col-span-5 border border-slate-300 rounded-xl px-3 py-2 text-base sm:text-sm bg-white font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="ALL">Semua Status Line</option>
-            <option value="READY">Siap Approve APM</option>
-            <option value="APPROVED">Sudah Final Approved</option>
-            <option value="PENDING">Belum Approve Spv</option>
-          </select>
+          <div class="col-span-5 sm:col-span-5">
+            <select id="apmFilterStatus" onchange="renderApmSummary()" class="w-full border border-slate-300 rounded-xl px-2 sm:px-3 py-2 text-[13px] sm:text-sm bg-white font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 truncate">
+              <option value="ALL">Semua</option>
+              <option value="READY">Siap APM</option>
+              <option value="APPROVED">Final OK</option>
+              <option value="PENDING">Belum Spv</option>
+            </select>
+          </div>
         </div>
 
         <!-- Tabel Ringkas Tanpa Geser Samping -->
@@ -625,37 +820,14 @@
             </button>
           </div>
         </div>
-        <!-- KPI Ringkasan HR (1 Baris Ringkas di HP) -->
-        <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
-          <div class="bg-slate-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-slate-200 text-center sm:text-left">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-slate-500 truncate">
-              <span class="sm:hidden">Total</span><span class="hidden sm:inline">Total Master HC</span>
-            </div>
-            <div id="hrKpiTotal" class="text-base sm:text-2xl font-extrabold text-slate-800 tabular-nums mt-0.5 leading-tight">0</div>
-          </div>
-          <div class="bg-emerald-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-emerald-200 text-center sm:text-left">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-emerald-700 truncate">
-              <span class="sm:hidden">Di Line</span><span class="hidden sm:inline">Hadir / Di Line</span>
-            </div>
-            <div id="hrKpiSesuai" class="text-base sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5 leading-tight">0</div>
-          </div>
-          <div class="bg-rose-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-rose-200 text-center sm:text-left">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-rose-700 truncate">
-              <span class="sm:hidden">Tidak</span><span class="hidden sm:inline">Tidak di Line</span>
-            </div>
-            <div id="hrKpiTidak" class="text-base sm:text-2xl font-extrabold text-rose-700 tabular-nums mt-0.5 leading-tight">0</div>
-          </div>
-          <div class="bg-indigo-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-indigo-200 text-center sm:text-left">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-indigo-700 truncate">
-              <span class="sm:hidden">Tamb.</span><span class="hidden sm:inline">Karyawan Tambahan</span>
-            </div>
-            <div id="hrKpiTambahan" class="text-base sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5 leading-tight">0</div>
-          </div>
-          <div class="bg-blue-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-blue-200 text-center sm:text-left">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-blue-700 truncate">
-              <span class="sm:hidden">Final</span><span class="hidden sm:inline">Line Final Approved</span>
-            </div>
-            <div id="hrKpiApproved" class="text-base sm:text-2xl font-extrabold text-blue-700 tabular-nums mt-0.5 leading-tight">0 / 0</div>
+
+        <!-- Daftar Khusus Karyawan Tidak di Line / Memiliki Remark -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-2">
+            Daftar Karyawan Tidak di Line &amp; Karyawan Tambahan (Dengan Remark)
+          </h4>
+          <div id="apmRemarksList" class="rounded-xl border border-slate-200 p-4 text-sm">
+            <!-- Dirender via JS -->
           </div>
         </div>
 
@@ -715,27 +887,37 @@
           </div>
         </div>
 
-        <!-- KPI Ringkasan HR -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="text-[11px] font-semibold uppercase text-slate-500">Total Master HC</div>
-            <div id="hrKpiTotal" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+        <!-- KPI Ringkasan HR (1 Baris Ringkas di HP) -->
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
+          <div class="bg-slate-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-slate-200 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-slate-500 truncate">
+              <span class="sm:hidden">Total</span><span class="hidden sm:inline">Total Master HC</span>
+            </div>
+            <div id="hrKpiTotal" class="text-base sm:text-2xl font-extrabold text-slate-800 tabular-nums mt-0.5 leading-tight">0</div>
           </div>
-          <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
-            <div class="text-[11px] font-semibold uppercase text-emerald-700">Hadir / Di Line</div>
-            <div id="hrKpiSesuai" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
+          <div class="bg-emerald-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-emerald-200 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-emerald-700 truncate">
+              <span class="sm:hidden">Di Line</span><span class="hidden sm:inline">Hadir / Di Line</span>
+            </div>
+            <div id="hrKpiSesuai" class="text-base sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5 leading-tight">0</div>
           </div>
-          <div class="bg-rose-50 p-3.5 rounded-xl border border-rose-200">
-            <div class="text-[11px] font-semibold uppercase text-rose-700">Tidak di Line</div>
-            <div id="hrKpiTidak" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</div>
+          <div class="bg-rose-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-rose-200 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-rose-700 truncate">
+              <span class="sm:hidden">Tidak</span><span class="hidden sm:inline">Tidak di Line</span>
+            </div>
+            <div id="hrKpiTidak" class="text-base sm:text-2xl font-extrabold text-rose-700 tabular-nums mt-0.5 leading-tight">0</div>
           </div>
-          <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200">
-            <div class="text-[11px] font-semibold uppercase text-indigo-700">Karyawan Tambahan</div>
-            <div id="hrKpiTambahan" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0</div>
+          <div class="bg-indigo-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-indigo-200 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-indigo-700 truncate">
+              <span class="sm:hidden">Tamb.</span><span class="hidden sm:inline">Karyawan Tambahan</span>
+            </div>
+            <div id="hrKpiTambahan" class="text-base sm:text-2xl font-extrabold text-indigo-700 tabular-nums mt-0.5 leading-tight">0</div>
           </div>
-          <div class="col-span-2 sm:col-span-1 bg-blue-50 p-3.5 rounded-xl border border-blue-200">
-            <div class="text-[11px] font-semibold uppercase text-blue-700">Line Final Approved</div>
-            <div id="hrKpiApproved" class="text-2xl font-extrabold text-blue-700 mt-0.5">0 / 0</div>
+          <div class="bg-blue-50 px-1.5 py-2 sm:p-3.5 rounded-xl border border-blue-200 text-center sm:text-left">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-tight text-blue-700 truncate">
+              <span class="sm:hidden">Final</span><span class="hidden sm:inline">Line Final Approved</span>
+            </div>
+            <div id="hrKpiApproved" class="text-base sm:text-2xl font-extrabold text-blue-700 tabular-nums mt-0.5 leading-tight">0 / 0</div>
           </div>
         </div>
 
@@ -858,26 +1040,33 @@
 
   <!-- ==================== BOTTOM NAVIGATION BAR KHUSUS MOBILE (ANDROID & IPHONE) ==================== -->
   <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,37,55,0.08)] safe-bottom no-print">
-    <div class="grid grid-cols-3 h-16 max-w-lg mx-auto">
-      <button type="button" id="mTabSpv" onclick="switchTab('SPV')" class="flex flex-col items-center justify-center gap-0.5 text-navy-900 font-bold transition">
+    <div class="grid grid-cols-4 h-16 max-w-lg mx-auto">
+      <button type="button" id="mTabDash" onclick="switchTab('DASH')" class="flex flex-col items-center justify-center gap-0.5 text-navy-900 font-extrabold bg-slate-100/80 border-t-2 border-navy-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[10.5px] leading-tight">Dashboard</span>
+      </button>
+
+      <button type="button" id="mTabSpv" onclick="switchTab('SPV')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
-        <span class="text-[11px] leading-tight">Cek Line</span>
+        <span class="text-[10.5px] leading-tight">Cek Line</span>
       </button>
 
-      <button type="button" id="mTabApm" onclick="switchTab('APM')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition">
+      <button type="button" id="mTabApm" onclick="switchTab('APM')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span class="text-[11px] leading-tight">Approval</span>
+        <span class="text-[10.5px] leading-tight">Approval</span>
       </button>
 
-      <button type="button" id="mTabHr" onclick="switchTab('HR')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition">
+      <button type="button" id="mTabHr" onclick="switchTab('HR')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        <span class="text-[11px] leading-tight">Report HR <span id="mobileHrLockIcon">🔒</span></span>
+        <span class="text-[10.5px] leading-tight">Report HR <span id="mobileHrLockIcon">🔒</span></span>
       </button>
     </div>
   </nav>
@@ -1515,19 +1704,91 @@
 
     /**
      * =========================================================================
-     * UTILITAS UI (LOADING, TOAST, MODAL KONFIRMASI)
+     * UTILITAS UI (LOADING DENGAN PROGRESS %, TOAST, MODAL KONFIRMASI)
      * =========================================================================
      */
-    function showLoading(show, text = 'Memuat data...') {
+    let loadingProgressTimer = null;
+    let currentLoadingPercent = 0;
+
+    function setLoadingProgress(percent, subText = null) {
+      currentLoadingPercent = Math.max(0, Math.min(100, Math.round(percent)));
+      const bar = document.getElementById('loadingProgressBar');
+      const pctEl = document.getElementById('loadingPercent');
+      if (bar) bar.style.width = `${currentLoadingPercent}%`;
+      if (pctEl) pctEl.textContent = `${currentLoadingPercent}%`;
+      if (subText !== null) {
+        const subEl = document.getElementById('loadingSubText');
+        if (subEl) subEl.textContent = subText;
+      }
+    }
+
+    function stopLoadingProgressTimer() {
+      if (loadingProgressTimer) {
+        clearInterval(loadingProgressTimer);
+        loadingProgressTimer = null;
+      }
+    }
+
+    function showLoading(show, text = 'Memuat data...', options = {}) {
       const el = document.getElementById('loadingOverlay');
-      document.getElementById('loadingText').textContent = text;
-      if (show) {
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-      } else {
+      const brandWrap = document.getElementById('loadingBrandWrap');
+      const progressWrap = document.getElementById('loadingProgressWrap');
+      const subEl = document.getElementById('loadingSubText');
+
+      if (!show) {
+        stopLoadingProgressTimer();
         el.classList.add('hidden');
         el.classList.remove('flex');
+        return;
       }
+
+      const showProgress = Boolean(options.showProgress);
+      const showBrand = Boolean(options.showBrand);
+      document.getElementById('loadingText').textContent = text;
+      if (subEl) {
+        subEl.textContent = options.subText || (showProgress ? 'Menyiapkan data Section & karyawan...' : 'Mohon tunggu sebentar...');
+      }
+      if (brandWrap) brandWrap.classList.toggle('hidden', !showBrand);
+      if (progressWrap) progressWrap.classList.toggle('hidden', !showProgress);
+
+      if (showProgress && typeof options.percent === 'number') {
+        setLoadingProgress(options.percent);
+      }
+
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function startDatabaseLoading() {
+      stopLoadingProgressTimer();
+      setLoadingProgress(5, 'Menyiapkan koneksi database...');
+      showLoading(true, 'Membuat Database...', {
+        showProgress: true,
+        showBrand: true,
+        percent: 5,
+        subText: 'Menyiapkan koneksi database...'
+      });
+
+      loadingProgressTimer = setInterval(() => {
+        if (currentLoadingPercent < 35) {
+          setLoadingProgress(currentLoadingPercent + 7, 'Menyiapkan struktur Section & Line...');
+        } else if (currentLoadingPercent < 70) {
+          setLoadingProgress(currentLoadingPercent + 5, 'Memuat data karyawan Sewing Operator...');
+        } else if (currentLoadingPercent < 92) {
+          setLoadingProgress(currentLoadingPercent + 2, 'Menyusun Dashboard HC Sewing...');
+        }
+      }, 140);
+    }
+
+    function finishDatabaseLoading() {
+      return new Promise((resolve) => {
+        stopLoadingProgressTimer();
+        setLoadingProgress(100, 'Database siap! Membuka Dashboard...');
+        setTimeout(() => {
+          showLoading(false);
+          resolve();
+        }, 280);
+      });
     }
 
     function showToast(message, type = 'success') {
@@ -1673,8 +1934,133 @@
 
     window.onload = function () {
       initPwaSupport();
-      refreshAll(false, true);
+      bootApplication();
     };
+
+    /**
+     * Proses awal aplikasi: Membuat Database (0% -> 100%) lalu tampil Dashboard awal
+     */
+    async function bootApplication() {
+      startDatabaseLoading();
+      try {
+        const data = await ApiService.getInitialData();
+        appState.effectiveDate = data.effectiveDate;
+        appState.lines = data.lines;
+        appState.summary = data.summary;
+
+        document.getElementById('headerEffDate').textContent = data.effectiveDate;
+        populateLineSelector(data.lines);
+        renderDashboard();
+        renderApmSummary();
+
+        await finishDatabaseLoading();
+        switchTab('DASH');
+      } catch (err) {
+        stopLoadingProgressTimer();
+        showLoading(false);
+        showToast('Gagal membuat database: ' + (err.message || err), 'error');
+      }
+    }
+
+    function populateLineSelector(lines, preserveSelection = false) {
+      const selector = document.getElementById('lineSelector');
+      const prevSelected = preserveSelection ? selector.value : '';
+      selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
+      (lines || []).forEach(line => {
+        const opt = document.createElement('option');
+        opt.value = line;
+        opt.textContent = line;
+        selector.appendChild(opt);
+      });
+      if (prevSelected && (lines || []).includes(prevSelected)) {
+        selector.value = prevSelected;
+      }
+    }
+
+    function renderDashboard() {
+      document.getElementById('dashEffDate').textContent = appState.effectiveDate || '-';
+      document.getElementById('dashTotalLines').textContent = appState.summary.length;
+
+      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, belum = 0;
+      let spvApproved = 0, apmApproved = 0;
+
+      appState.summary.forEach(s => {
+        totalHc += s.totalHc;
+        sesuai += s.sesuai;
+        tidak += s.tidakDiLine;
+        tambahan += (s.tambahan || 0);
+        belum += s.belumDicek;
+        if (s.spvStatus === 'Approved') spvApproved++;
+        if (s.apmStatus === 'Approved') apmApproved++;
+      });
+
+      const checked = sesuai + tidak + tambahan;
+      const pct = totalHc > 0 ? Math.round((checked / totalHc) * 100) : 0;
+
+      document.getElementById('dashStatTotal').textContent = totalHc;
+      document.getElementById('dashStatSesuai').textContent = sesuai;
+      document.getElementById('dashStatTidak').textContent = tidak;
+      document.getElementById('dashStatTambahan').textContent = tambahan;
+      document.getElementById('dashStatBelum').textContent = belum;
+      document.getElementById('dashProgressText').textContent = `${pct}% (${checked} / ${totalHc} HC)`;
+      document.getElementById('dashProgressBar').style.width = `${pct}%`;
+      document.getElementById('dashSpvApproved').textContent = `${spvApproved} / ${appState.summary.length}`;
+      document.getElementById('dashApmApproved').textContent = `${apmApproved} / ${appState.summary.length}`;
+
+      const listBody = document.getElementById('dashLineListBody');
+      if (!listBody) return;
+
+      const query = (document.getElementById('dashSearchLine')?.value || '').toLowerCase().trim();
+      const filtered = appState.summary.filter(s =>
+        !query || s.line.toLowerCase().includes(query) || (s.spvName || '').toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        listBody.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">${appState.summary.length === 0 ? 'Belum ada data Section / Line. Silakan upload database di menu Report HR.' : 'Tidak ada Section / Line yang cocok.'}</div>`;
+        return;
+      }
+
+      listBody.innerHTML = filtered.map(s => {
+        const safeLine = escapeHtml(s.line);
+        const isApmDone = (s.apmStatus === 'Approved');
+        const isSpvDone = (s.spvStatus === 'Approved');
+        const checkedLine = s.sesuai + s.tidakDiLine + (s.tambahan || 0);
+
+        const statusBadge = isApmDone
+          ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-100 text-blue-800">✓ Final APM</span>`
+          : (isSpvDone
+            ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">✓ Spv OK</span>`
+            : (checkedLine > 0
+              ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-amber-100 text-amber-800">Draft ${checkedLine}/${s.totalHc}</span>`
+              : `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-slate-100 text-slate-600">Belum Dicek</span>`));
+
+        return `
+          <div class="px-3 py-2.5 flex items-center gap-2 hover:bg-slate-50 transition">
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-[13px] sm:text-sm text-navy-900 truncate">${safeLine}</div>
+              <div class="text-[10.5px] sm:text-xs text-slate-500 tabular-nums mt-0.5">
+                HC: <b>${s.totalHc}</b> &bull; <span class="text-emerald-700">✓${s.sesuai}</span> &bull; <span class="${s.tidakDiLine > 0 ? 'text-rose-600 font-bold' : ''}">✕${s.tidakDiLine}</span>${(s.tambahan || 0) > 0 ? ` &bull; <span class="text-indigo-600 font-bold">+${s.tambahan}</span>` : ''}
+              </div>
+            </div>
+            <div class="w-24 sm:w-32 text-center shrink-0">${statusBadge}</div>
+            <div class="w-16 sm:w-24 text-center shrink-0">
+              <button type="button" onclick="openLineFromDashboard('${safeLine}')" class="w-full py-1.5 px-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] sm:text-xs font-bold shadow-xs transition">
+                Cek →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openLineFromDashboard(lineName) {
+      switchTab('SPV');
+      const selector = document.getElementById('lineSelector');
+      if (selector) {
+        selector.value = lineName;
+        await loadSelectedLine();
+      }
+    }
 
     function updateHrLockIcons() {
       const icon = appState.hrUnlocked ? '🔓' : '🔒';
@@ -1746,10 +2132,12 @@
         return;
       }
 
+      const isDash = (tab === 'DASH');
       const isSpv = (tab === 'SPV');
       const isApm = (tab === 'APM');
       const isHr = (tab === 'HR');
 
+      document.getElementById('viewDash').classList.toggle('hidden', !isDash);
       document.getElementById('viewSpv').classList.toggle('hidden', !isSpv);
       document.getElementById('viewApm').classList.toggle('hidden', !isApm);
       document.getElementById('viewHr').classList.toggle('hidden', !isHr);
@@ -1757,6 +2145,7 @@
       const activeDesktop = 'whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition';
       const inactiveDesktop = 'whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition';
 
+      document.getElementById('tabDash').className = isDash ? activeDesktop : inactiveDesktop;
       document.getElementById('tabSpv').className = isSpv ? activeDesktop : inactiveDesktop;
       document.getElementById('tabApm').className = isApm ? activeDesktop : inactiveDesktop;
       document.getElementById('tabHr').className = (isHr ? activeDesktop : inactiveDesktop) + ' flex items-center gap-1.5';
@@ -1764,13 +2153,16 @@
       const activeMobile = 'flex flex-col items-center justify-center gap-0.5 text-navy-900 font-extrabold bg-slate-100/80 border-t-2 border-navy-900 transition';
       const inactiveMobile = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition';
 
+      document.getElementById('mTabDash').className = isDash ? activeMobile : inactiveMobile;
       document.getElementById('mTabSpv').className = isSpv ? activeMobile : inactiveMobile;
       document.getElementById('mTabApm').className = isApm ? activeMobile : inactiveMobile;
       document.getElementById('mTabHr').className = isHr ? activeMobile : inactiveMobile;
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      if (isApm) {
+      if (isDash) {
+        renderDashboard();
+      } else if (isApm) {
         renderApmSummary();
       } else if (isHr) {
         document.getElementById('importEffDate').value = appState.effectiveDate;
@@ -1779,7 +2171,7 @@
     }
 
     async function refreshAll(showToastMsg = false, autoSelectFirst = false) {
-      showLoading(true, (IS_GAS || IS_VERCEL_API) ? 'Menghubungkan ke Google Sheets...' : 'Memuat data HC Sewing...');
+      startDatabaseLoading();
       try {
         const data = await ApiService.getInitialData();
         appState.effectiveDate = data.effectiveDate;
@@ -1787,31 +2179,43 @@
         appState.summary = data.summary;
 
         document.getElementById('headerEffDate').textContent = data.effectiveDate;
+        populateLineSelector(data.lines, true);
 
         const selector = document.getElementById('lineSelector');
-        const prevSelected = selector.value;
-        selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
-        data.lines.forEach(line => {
-          const opt = document.createElement('option');
-          opt.value = line;
-          opt.textContent = line;
-          selector.appendChild(opt);
-        });
-
-        if (prevSelected && data.lines.includes(prevSelected)) {
-          selector.value = prevSelected;
-        } else if (autoSelectFirst && data.lines.length > 0) {
+        if (autoSelectFirst && !selector.value && data.lines.length > 0) {
           selector.value = data.lines.includes('M-A01(BR)') ? 'M-A01(BR)' : data.lines[0];
           await loadSelectedLine();
         }
 
+        renderDashboard();
         renderApmSummary();
-        if (showToastMsg) showToast('Data berhasil diperbarui.', 'info');
+        await finishDatabaseLoading();
+        if (showToastMsg) showToast('Database berhasil diperbarui.', 'info');
       } catch (err) {
-        showToast('Gagal memuat data: ' + (err.message || err), 'error');
-      } finally {
+        stopLoadingProgressTimer();
         showLoading(false);
+        showToast('Gagal memuat database: ' + (err.message || err), 'error');
       }
+    }
+
+    function onSearchEmployeeInput() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('btnClearSearch');
+      if (clearBtn) {
+        const hasVal = input && input.value.trim().length > 0;
+        clearBtn.classList.toggle('hidden', !hasVal);
+        clearBtn.classList.toggle('flex', hasVal);
+      }
+      renderEmployeeList();
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('searchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      onSearchEmployeeInput();
     }
 
     /**
@@ -1842,6 +2246,11 @@
 
         document.getElementById('inputSpvName').value = res.approval.spvName || '';
         document.getElementById('searchInput').value = '';
+        const clearBtn = document.getElementById('btnClearSearch');
+        if (clearBtn) {
+          clearBtn.classList.add('hidden');
+          clearBtn.classList.remove('flex');
+        }
         document.getElementById('filterStatus').value = 'ALL';
 
         updateStatusBadges(res.approval);
@@ -2354,6 +2763,7 @@
 
         updateStatusBadges(res.lineData.approval);
         renderEmployeeList();
+        renderDashboard();
         renderApmSummary();
         showToast(res.message, 'success');
       } catch (err) {
@@ -2577,6 +2987,7 @@
               renderEmployeeList();
             }
 
+            renderDashboard();
             renderApmSummary();
             await openApmReview(data.line);
             showToast(res.message, 'success');
@@ -3517,23 +3928,37 @@
             let lastRes = null;
 
             if (allRows.length <= CHUNK_SIZE) {
+              showLoading(true, 'Menyimpan Database...', {
+                showProgress: true,
+                showBrand: false,
+                percent: 60,
+                subText: `Mengirim ${allRows.length} data Sewing Operator...`
+              });
               lastRes = await ApiService.importMasterData({
                 effectiveDate: effDate,
                 mode: mode,
                 rows: allRows
               });
+              setLoadingProgress(100, 'Selesai menyimpan ke database!');
             } else {
               const totalChunks = Math.ceil(allRows.length / CHUNK_SIZE);
               for (let c = 0; c < totalChunks; c++) {
                 const start = c * CHUNK_SIZE;
                 const chunkRows = allRows.slice(start, start + CHUNK_SIZE);
-                showLoading(true, `Menyimpan data batch ${c + 1} / ${totalChunks} (${Math.min(start + CHUNK_SIZE, allRows.length)} / ${allRows.length})...`);
+                const pct = Math.round(((c + 1) / totalChunks) * 95);
+                showLoading(true, 'Menyimpan Database...', {
+                  showProgress: true,
+                  showBrand: false,
+                  percent: pct,
+                  subText: `Batch ${c + 1} / ${totalChunks} (${Math.min(start + CHUNK_SIZE, allRows.length)} / ${allRows.length} karyawan)`
+                });
                 lastRes = await ApiService.importMasterData({
                   effectiveDate: effDate,
                   mode: c === 0 ? mode : 'APPEND',
                   rows: chunkRows
                 });
               }
+              setLoadingProgress(100, 'Seluruh data berhasil disimpan!');
             }
 
             const res = lastRes;
@@ -3544,18 +3969,12 @@
             appState.hrData = res.hrData;
 
             document.getElementById('headerEffDate').textContent = appState.effectiveDate;
-            const selector = document.getElementById('lineSelector');
-            selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
-            appState.lines.forEach(line => {
-              const opt = document.createElement('option');
-              opt.value = line;
-              opt.textContent = line;
-              selector.appendChild(opt);
-            });
+            populateLineSelector(appState.lines, false);
             appState.currentLineData = null;
             document.getElementById('emptyLineState').classList.remove('hidden');
             document.getElementById('lineWorkspace').classList.add('hidden');
 
+            renderDashboard();
             renderHrReport();
             renderApmSummary();
             showToast(`Berhasil menyimpan ${allRows.length} data Sewing Operator ke database!`, 'success');
