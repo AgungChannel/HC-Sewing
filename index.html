@@ -337,17 +337,11 @@
           <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Hop Lun">
             <circle cx="50" cy="50" r="50" fill="#E09AC2" />
             <g fill="none" stroke="#F4E729" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- H -->
               <path d="M23 23 L23 50 M35 21 L36 50 M23 36 L35 35" />
-              <!-- O Spiral -->
               <path d="M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38" />
-              <!-- P -->
               <path d="M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43" />
-              <!-- L -->
               <path d="M29 59 L29 75 L39 75" />
-              <!-- U -->
               <path d="M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57" />
-              <!-- N -->
               <path d="M63 77 L64 60 L75 76 L76 56" />
             </g>
           </svg>
@@ -369,7 +363,7 @@
         <!-- Tab Navigasi Desktop & Tablet -->
         <nav class="hidden md:flex bg-slate-900/50 p-1 rounded-xl border border-white/10">
           <button type="button" id="tabDash" onclick="switchTab('DASH')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition">
-            Dashboard
+            Monitoring
           </button>
           <button type="button" id="tabSpv" onclick="switchTab('SPV')" class="whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-200 hover:text-white transition">
             1. Cek Line (Spv)
@@ -389,25 +383,28 @@
   <!-- ==================== KONTEN UTAMA ==================== -->
   <main class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5 sm:py-5 pb-24 md:pb-12 no-print">
 
-    <!-- ==================== TAB 0: DASHBOARD TAMPILAN AWAL ==================== -->
+    <!-- ==================== TAB 0: MONITORING HC SEWING (TAMPILAN AWAL) ==================== -->
     <section id="viewDash" class="space-y-3 sm:space-y-4">
 
       <!-- Banner Ringkasan Aplikasi & Progres Global -->
       <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white rounded-2xl shadow-md p-4 sm:p-5 space-y-3.5">
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10.5px] font-bold mb-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Database Siap</span>
-            </div>
-            <h2 class="text-base sm:text-xl font-extrabold tracking-tight leading-snug">Dashboard HC Sewing</h2>
+            <h2 class="text-base sm:text-xl font-extrabold tracking-tight leading-snug">Monitoring HC Sewing</h2>
             <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-              Periode Effective: <b id="dashEffDate" class="text-amber-300">-</b> &bull; <span id="dashTotalLines" class="font-semibold text-white">0</span> Section
+              Total <span id="dashTotalLines" class="font-bold text-amber-300 tabular-nums">0</span> Section / Line terdaftar
             </p>
           </div>
-          <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition shrink-0">
-            ↻ Sync
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Lampu Indikator Hijau (Database Online / Siap) di dekat tombol Sync -->
+            <span id="dbStatusLight" title="Database Terhubung & Siap" class="relative flex h-3 w-3 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            </span>
+            <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition shrink-0">
+              ↻ Sync
+            </button>
+          </div>
         </div>
 
         <!-- Progres Pengecekan Global -->
@@ -462,45 +459,6 @@
         </div>
       </div>
 
-      <!-- Tombol Menu Cepat (3 Kolom Sejajar di HP & Desktop) -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <button type="button" onclick="switchTab('SPV')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          </div>
-          <div>
-            <div class="font-extrabold text-xs sm:text-sm text-navy-900 leading-tight">Cek Line</div>
-            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Pengecekan Spv</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="switchTab('APM')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div>
-            <div class="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">Approval</div>
-            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Verifikasi APM</div>
-          </div>
-        </button>
-
-        <button type="button" onclick="switchTab('HR')" class="bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-2xl p-3 sm:p-4 text-left shadow-sm transition flex flex-col justify-between gap-2">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <div>
-            <div class="font-extrabold text-xs sm:text-sm text-slate-900 leading-tight">Report HR 🔒</div>
-            <div class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Rekap &amp; Import</div>
-          </div>
-        </button>
-      </div>
-
       <!-- Daftar Cepat Section / Line (Klik Langsung untuk Cek Line) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -510,7 +468,7 @@
           </div>
         </div>
 
-        <!-- Cari Line Cepat di Dashboard (1 Baris Rapi di HP) -->
+        <!-- Cari Line Cepat di Monitoring (1 Baris Rapi di HP) -->
         <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
@@ -563,7 +521,7 @@
             <div id="printButtonsWrap" class="hidden w-full sm:w-auto shrink-0">
               <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2">
                 <button type="button" onclick="openFormPreview('SPV')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition text-center whitespace-nowrap">
-                  <span class="sm:hidden">Lihat Form</span><span class="hidden sm:inline">Lihat Form</span>
+                  Lihat Form
                 </button>
                 <button type="button" onclick="exportLineExcel('SPV')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-xs text-center whitespace-nowrap">
                   <span class="sm:hidden">Excel</span><span class="hidden sm:inline">Excel (.xlsx)</span>
@@ -748,6 +706,13 @@
             <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">Rekap Approval Seluruh Line</h2>
             <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
               Line yang telah di-Approve Line Spv siap diberi <b>Final Approval APM</b>.
+            </p>
+          </div>
+          <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+            ↻ Sync
+          </button>
+        </div>
+
         <!-- Pencarian & Filter Line APM (1 Baris Rapi di HP) -->
         <div class="grid grid-cols-12 gap-1.5 sm:gap-2">
           <div class="col-span-7 sm:col-span-7 relative">
@@ -1038,35 +1003,43 @@
 
   </main>
 
-  <!-- ==================== BOTTOM NAVIGATION BAR KHUSUS MOBILE (ANDROID & IPHONE) ==================== -->
-  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,37,55,0.08)] safe-bottom no-print">
-    <div class="grid grid-cols-4 h-16 max-w-lg mx-auto">
-      <button type="button" id="mTabDash" onclick="switchTab('DASH')" class="flex flex-col items-center justify-center gap-0.5 text-navy-900 font-extrabold bg-slate-100/80 border-t-2 border-navy-900 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
-        <span class="text-[10.5px] leading-tight">Dashboard</span>
+  <!-- ==================== BOTTOM NAVIGATION BAR BERWARNA KHUSUS MOBILE (ANDROID & IPHONE) ==================== -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,37,55,0.10)] safe-bottom no-print">
+    <div class="grid grid-cols-4 h-[68px] max-w-lg mx-auto">
+      <button type="button" id="mTabDash" onclick="switchTab('DASH')" class="flex flex-col items-center justify-center gap-1 border-t-2 border-sky-600 bg-sky-50/90 text-sky-700 font-extrabold transition">
+        <span class="w-7 h-7 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm scale-105 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </span>
+        <span class="text-[10px] leading-none">Monitoring</span>
       </button>
 
-      <button type="button" id="mTabSpv" onclick="switchTab('SPV')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span class="text-[10.5px] leading-tight">Cek Line</span>
+      <button type="button" id="mTabSpv" onclick="switchTab('SPV')" class="flex flex-col items-center justify-center gap-1 border-t-2 border-transparent text-slate-600 font-semibold transition">
+        <span class="w-7 h-7 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm opacity-80 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="text-[10px] leading-none">Cek Line</span>
       </button>
 
-      <button type="button" id="mTabApm" onclick="switchTab('APM')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="text-[10.5px] leading-tight">Approval</span>
+      <button type="button" id="mTabApm" onclick="switchTab('APM')" class="flex flex-col items-center justify-center gap-1 border-t-2 border-transparent text-slate-600 font-semibold transition">
+        <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm opacity-80 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+        <span class="text-[10px] leading-none">Approval</span>
       </button>
 
-      <button type="button" id="mTabHr" onclick="switchTab('HR')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span class="text-[10.5px] leading-tight">Report HR <span id="mobileHrLockIcon">🔒</span></span>
+      <button type="button" id="mTabHr" onclick="switchTab('HR')" class="flex flex-col items-center justify-center gap-1 border-t-2 border-transparent text-slate-600 font-semibold transition">
+        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm opacity-80 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </span>
+        <span class="text-[10px] leading-none">Report HR <span id="mobileHrLockIcon">🔒</span></span>
       </button>
     </div>
   </nav>
@@ -1083,8 +1056,6 @@
      * KONFIGURASI BACKEND (VERCEL / GITHUB -> GOOGLE APPS SCRIPT API)
      * -------------------------------------------------------------------------
      * Saat deploy ke GitHub & Vercel, tempel URL Web App GAS (/exec) di bawah:
-     * Contoh: const GAS_API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
-     * Biarkan kosong ('') jika dibuka langsung di GAS atau Mode Preview.
      * =========================================================================
      */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3jmO_SPBo9K1h4D1yAP2dXpdw2tr9A_lxevLt-w7Wf5oHZy3ouNBIoU-5oAxpxkY9A/exec';
@@ -1117,8 +1088,6 @@
 
     /**
      * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS & Anti-Multi-Akun)
-     * - Operasi baca menggunakan GET (bebas preflight CORS & sangat stabil di redirect GAS)
-     * - Operasi tulis menggunakan POST text/plain dengan credentials: 'omit'
      */
     async function callGasApi(action, payload = {}, method = 'POST') {
       const baseUrl = GAS_API_URL.trim();
@@ -1136,7 +1105,6 @@
               params.set(k, String(payload[k]));
             }
           });
-          // Timestamp agar browser & cache tidak menyajikan data lama
           params.set('_t', String(Date.now()));
           const sep = baseUrl.includes('?') ? '&' : '?';
 
@@ -1192,7 +1160,7 @@
 
     /**
      * =========================================================================
-     * DATA AWAL SIMULASI (35 Karyawan M-A01(BR) + contoh M-A02(BR))
+     * DATA AWAL SIMULASI (Fallback jika GAS_API_URL dikosongkan)
      * =========================================================================
      */
     function createDefaultDemoDb() {
@@ -1263,7 +1231,7 @@
           return memoryDbFallback;
         }
       } catch (e) {
-        // Fallback ke data default jika storage tidak tersedia
+        // Abaikan jika storage diblokir
       }
       const fresh = createDefaultDemoDb();
       saveDemoDb(fresh);
@@ -1275,7 +1243,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {
-        // Abaikan jika iframe memblokir localStorage; fallback memori tetap aktif
+        // Fallback memori tetap aktif
       }
     }
 
@@ -1287,7 +1255,7 @@
 
     /**
      * =========================================================================
-     * ADAPTER API (Otomatis pilih: GAS Native | Vercel -> GAS API | Simulasi Lokal)
+     * ADAPTER API (GAS Native | Vercel -> GAS API | Simulasi Lokal)
      * =========================================================================
      */
     const ApiService = {
@@ -1637,7 +1605,6 @@
         ctx.fillRect(0, 0, size, size);
       }
 
-      // Lingkaran Pink Hop Lun
       const radius = withNavyBg ? 42 * s : 49 * s;
       ctx.beginPath();
       ctx.arc(50 * s, 50 * s, radius, 0, Math.PI * 2);
@@ -1775,7 +1742,7 @@
         } else if (currentLoadingPercent < 70) {
           setLoadingProgress(currentLoadingPercent + 5, 'Memuat data karyawan Sewing Operator...');
         } else if (currentLoadingPercent < 92) {
-          setLoadingProgress(currentLoadingPercent + 2, 'Menyusun Dashboard HC Sewing...');
+          setLoadingProgress(currentLoadingPercent + 2, 'Menyusun Monitoring HC Sewing...');
         }
       }, 140);
     }
@@ -1783,11 +1750,11 @@
     function finishDatabaseLoading() {
       return new Promise((resolve) => {
         stopLoadingProgressTimer();
-        setLoadingProgress(100, 'Database siap! Membuka Dashboard...');
+        setLoadingProgress(100, 'Database siap! Membuka Monitoring...');
         setTimeout(() => {
           showLoading(false);
           resolve();
-        }, 280);
+        }, 260);
       });
     }
 
@@ -1850,14 +1817,12 @@
      */
     async function initPwaSupport() {
       try {
-        // Buat ikon PNG nyata untuk iPhone Home Screen (iOS Safari butuh PNG)
         const appleIconPng = createHopLunLogoPng(180, true);
         const appleLink = document.getElementById('pwaAppleIcon');
         if (appleLink && appleIconPng) appleLink.href = appleIconPng;
 
         const isStaticHost = (!IS_GAS && window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent'));
 
-        // Jika dideploy di Vercel / GitHub Pages dengan file manifest.json & sw.js asli
         let loadedExternalManifest = false;
         if (isStaticHost) {
           try {
@@ -1875,12 +1840,11 @@
 
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-              .then((reg) => reg.update().catch(() => {}))
+              .then((reg) => { reg.update(); })
               .catch(() => {});
           }
         }
 
-        // Fallback manifest inline (standalone full screen)
         if (!loadedExternalManifest) {
           const iconPng = createHopLunLogoPng(512, true);
           const manifest = {
@@ -1934,133 +1898,8 @@
 
     window.onload = function () {
       initPwaSupport();
-      bootApplication();
+      refreshAll(false, false, true);
     };
-
-    /**
-     * Proses awal aplikasi: Membuat Database (0% -> 100%) lalu tampil Dashboard awal
-     */
-    async function bootApplication() {
-      startDatabaseLoading();
-      try {
-        const data = await ApiService.getInitialData();
-        appState.effectiveDate = data.effectiveDate;
-        appState.lines = data.lines;
-        appState.summary = data.summary;
-
-        document.getElementById('headerEffDate').textContent = data.effectiveDate;
-        populateLineSelector(data.lines);
-        renderDashboard();
-        renderApmSummary();
-
-        await finishDatabaseLoading();
-        switchTab('DASH');
-      } catch (err) {
-        stopLoadingProgressTimer();
-        showLoading(false);
-        showToast('Gagal membuat database: ' + (err.message || err), 'error');
-      }
-    }
-
-    function populateLineSelector(lines, preserveSelection = false) {
-      const selector = document.getElementById('lineSelector');
-      const prevSelected = preserveSelection ? selector.value : '';
-      selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
-      (lines || []).forEach(line => {
-        const opt = document.createElement('option');
-        opt.value = line;
-        opt.textContent = line;
-        selector.appendChild(opt);
-      });
-      if (prevSelected && (lines || []).includes(prevSelected)) {
-        selector.value = prevSelected;
-      }
-    }
-
-    function renderDashboard() {
-      document.getElementById('dashEffDate').textContent = appState.effectiveDate || '-';
-      document.getElementById('dashTotalLines').textContent = appState.summary.length;
-
-      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, belum = 0;
-      let spvApproved = 0, apmApproved = 0;
-
-      appState.summary.forEach(s => {
-        totalHc += s.totalHc;
-        sesuai += s.sesuai;
-        tidak += s.tidakDiLine;
-        tambahan += (s.tambahan || 0);
-        belum += s.belumDicek;
-        if (s.spvStatus === 'Approved') spvApproved++;
-        if (s.apmStatus === 'Approved') apmApproved++;
-      });
-
-      const checked = sesuai + tidak + tambahan;
-      const pct = totalHc > 0 ? Math.round((checked / totalHc) * 100) : 0;
-
-      document.getElementById('dashStatTotal').textContent = totalHc;
-      document.getElementById('dashStatSesuai').textContent = sesuai;
-      document.getElementById('dashStatTidak').textContent = tidak;
-      document.getElementById('dashStatTambahan').textContent = tambahan;
-      document.getElementById('dashStatBelum').textContent = belum;
-      document.getElementById('dashProgressText').textContent = `${pct}% (${checked} / ${totalHc} HC)`;
-      document.getElementById('dashProgressBar').style.width = `${pct}%`;
-      document.getElementById('dashSpvApproved').textContent = `${spvApproved} / ${appState.summary.length}`;
-      document.getElementById('dashApmApproved').textContent = `${apmApproved} / ${appState.summary.length}`;
-
-      const listBody = document.getElementById('dashLineListBody');
-      if (!listBody) return;
-
-      const query = (document.getElementById('dashSearchLine')?.value || '').toLowerCase().trim();
-      const filtered = appState.summary.filter(s =>
-        !query || s.line.toLowerCase().includes(query) || (s.spvName || '').toLowerCase().includes(query)
-      );
-
-      if (filtered.length === 0) {
-        listBody.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">${appState.summary.length === 0 ? 'Belum ada data Section / Line. Silakan upload database di menu Report HR.' : 'Tidak ada Section / Line yang cocok.'}</div>`;
-        return;
-      }
-
-      listBody.innerHTML = filtered.map(s => {
-        const safeLine = escapeHtml(s.line);
-        const isApmDone = (s.apmStatus === 'Approved');
-        const isSpvDone = (s.spvStatus === 'Approved');
-        const checkedLine = s.sesuai + s.tidakDiLine + (s.tambahan || 0);
-
-        const statusBadge = isApmDone
-          ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-100 text-blue-800">✓ Final APM</span>`
-          : (isSpvDone
-            ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">✓ Spv OK</span>`
-            : (checkedLine > 0
-              ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-amber-100 text-amber-800">Draft ${checkedLine}/${s.totalHc}</span>`
-              : `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-slate-100 text-slate-600">Belum Dicek</span>`));
-
-        return `
-          <div class="px-3 py-2.5 flex items-center gap-2 hover:bg-slate-50 transition">
-            <div class="flex-1 min-w-0">
-              <div class="font-extrabold text-[13px] sm:text-sm text-navy-900 truncate">${safeLine}</div>
-              <div class="text-[10.5px] sm:text-xs text-slate-500 tabular-nums mt-0.5">
-                HC: <b>${s.totalHc}</b> &bull; <span class="text-emerald-700">✓${s.sesuai}</span> &bull; <span class="${s.tidakDiLine > 0 ? 'text-rose-600 font-bold' : ''}">✕${s.tidakDiLine}</span>${(s.tambahan || 0) > 0 ? ` &bull; <span class="text-indigo-600 font-bold">+${s.tambahan}</span>` : ''}
-              </div>
-            </div>
-            <div class="w-24 sm:w-32 text-center shrink-0">${statusBadge}</div>
-            <div class="w-16 sm:w-24 text-center shrink-0">
-              <button type="button" onclick="openLineFromDashboard('${safeLine}')" class="w-full py-1.5 px-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] sm:text-xs font-bold shadow-xs transition">
-                Cek →
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function openLineFromDashboard(lineName) {
-      switchTab('SPV');
-      const selector = document.getElementById('lineSelector');
-      if (selector) {
-        selector.value = lineName;
-        await loadSelectedLine();
-      }
-    }
 
     function updateHrLockIcons() {
       const icon = appState.hrUnlocked ? '🔓' : '🔒';
@@ -2122,7 +1961,7 @@
     function lockHrTab() {
       appState.hrUnlocked = false;
       updateHrLockIcons();
-      switchTab('SPV');
+      switchTab('DASH');
       showToast('Menu Report HR telah dikunci kembali.', 'info');
     }
 
@@ -2150,13 +1989,25 @@
       document.getElementById('tabApm').className = isApm ? activeDesktop : inactiveDesktop;
       document.getElementById('tabHr').className = (isHr ? activeDesktop : inactiveDesktop) + ' flex items-center gap-1.5';
 
-      const activeMobile = 'flex flex-col items-center justify-center gap-0.5 text-navy-900 font-extrabold bg-slate-100/80 border-t-2 border-navy-900 transition';
-      const inactiveMobile = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent transition';
+      const mobileConfigs = [
+        { id: 'mTabDash', active: isDash, activeCls: 'border-sky-600 bg-sky-50/90 text-sky-700 font-extrabold' },
+        { id: 'mTabSpv', active: isSpv, activeCls: 'border-navy-900 bg-slate-100/90 text-navy-900 font-extrabold' },
+        { id: 'mTabApm', active: isApm, activeCls: 'border-emerald-600 bg-emerald-50/90 text-emerald-700 font-extrabold' },
+        { id: 'mTabHr', active: isHr, activeCls: 'border-indigo-600 bg-indigo-50/90 text-indigo-700 font-extrabold' }
+      ];
 
-      document.getElementById('mTabDash').className = isDash ? activeMobile : inactiveMobile;
-      document.getElementById('mTabSpv').className = isSpv ? activeMobile : inactiveMobile;
-      document.getElementById('mTabApm').className = isApm ? activeMobile : inactiveMobile;
-      document.getElementById('mTabHr').className = isHr ? activeMobile : inactiveMobile;
+      mobileConfigs.forEach(cfg => {
+        const btn = document.getElementById(cfg.id);
+        if (!btn) return;
+        btn.className = `flex flex-col items-center justify-center gap-1 border-t-2 transition ${
+          cfg.active ? cfg.activeCls : 'border-transparent text-slate-600 font-semibold'
+        }`;
+        const iconWrap = btn.querySelector('span');
+        if (iconWrap) {
+          iconWrap.classList.toggle('opacity-80', !cfg.active);
+          iconWrap.classList.toggle('scale-105', cfg.active);
+        }
+      });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -2170,8 +2021,121 @@
       }
     }
 
-    async function refreshAll(showToastMsg = false, autoSelectFirst = false) {
-      startDatabaseLoading();
+    /**
+     * =========================================================================
+     * LOGIKA TAB 0: MONITORING HC SEWING (TAMPILAN AWAL)
+     * =========================================================================
+     */
+    function renderDashboard() {
+      const totalLinesEl = document.getElementById('dashTotalLines');
+      if (totalLinesEl) totalLinesEl.textContent = appState.summary.length;
+
+      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, belum = 0;
+      let spvApproved = 0, apmApproved = 0;
+
+      appState.summary.forEach(s => {
+        totalHc += s.totalHc;
+        sesuai += s.sesuai;
+        tidak += s.tidakDiLine;
+        tambahan += (s.tambahan || 0);
+        belum += s.belumDicek;
+        if (s.spvStatus === 'Approved') spvApproved++;
+        if (s.apmStatus === 'Approved') apmApproved++;
+      });
+
+      const checked = sesuai + tidak + tambahan;
+      const pct = totalHc > 0 ? Math.round((checked / totalHc) * 100) : 0;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('dashStatTotal', totalHc);
+      setTxt('dashStatSesuai', sesuai);
+      setTxt('dashStatTidak', tidak);
+      setTxt('dashStatTambahan', tambahan);
+      setTxt('dashStatBelum', belum);
+      setTxt('dashProgressText', `${pct}% (${checked} / ${totalHc} HC)`);
+      setTxt('dashSpvApproved', `${spvApproved} / ${appState.summary.length}`);
+      setTxt('dashApmApproved', `${apmApproved} / ${appState.summary.length}`);
+
+      const progBar = document.getElementById('dashProgressBar');
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const listBody = document.getElementById('dashLineListBody');
+      if (!listBody) return;
+
+      const searchEl = document.getElementById('dashSearchLine');
+      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+
+      const filtered = appState.summary.filter(s => {
+        if (!query) return true;
+        return s.line.toLowerCase().includes(query) || (s.spvName || '').toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        listBody.innerHTML = `
+          <div class="py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">
+            ${appState.summary.length === 0
+              ? 'Database masih kosong. Silakan buka <b>Report HR</b> untuk upload file .xlsb/.xlsx.'
+              : 'Tidak ada Section / Line yang cocok dengan pencarian Anda.'}
+          </div>
+        `;
+        return;
+      }
+
+      listBody.innerHTML = filtered.map(row => {
+        const safeLine = escapeHtml(row.line);
+        const tambahanCount = row.tambahan || 0;
+        let statusPill = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-800">Belum Dicek</span>';
+        if (row.apmStatus === 'Approved') {
+          statusPill = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-100 text-blue-800">✓ Final OK</span>';
+        } else if (row.spvStatus === 'Approved') {
+          statusPill = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">✓ Spv OK</span>';
+        } else if (row.spvStatus === 'Draft' || row.sesuai > 0 || row.tidakDiLine > 0 || tambahanCount > 0) {
+          statusPill = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-200 text-slate-700">Draft</span>';
+        }
+
+        return `
+          <div class="flex items-center px-3 py-2.5 gap-2 hover:bg-slate-50 transition">
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm text-navy-900 truncate">${safeLine}</div>
+              <div class="flex flex-wrap items-center gap-x-2 text-[10.5px] sm:text-xs font-semibold tabular-nums mt-0.5">
+                <span class="text-slate-600">${row.totalHc} HC</span>
+                <span class="text-emerald-700">✓ ${row.sesuai}</span>
+                ${row.tidakDiLine > 0 ? `<span class="text-rose-600">✕ ${row.tidakDiLine}</span>` : ''}
+                ${tambahanCount > 0 ? `<span class="text-indigo-600">+${tambahanCount}</span>` : ''}
+              </div>
+            </div>
+            <div class="w-24 sm:w-32 text-center shrink-0">${statusPill}</div>
+            <div class="w-16 sm:w-24 text-center shrink-0">
+              <button type="button" onclick="openLineFromDashboard('${safeLine}')"
+                class="w-full py-1.5 px-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] sm:text-xs font-bold transition shadow-xs">
+                Cek →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openLineFromDashboard(lineName) {
+      switchTab('SPV');
+      const selector = document.getElementById('lineSelector');
+      if (selector) {
+        selector.value = lineName;
+        await loadSelectedLine();
+      }
+    }
+
+    async function refreshAll(showToastMsg = false, autoSelectFirst = false, isInitialBoot = false) {
+      if (isInitialBoot) {
+        startDatabaseLoading();
+      } else {
+        showLoading(true, 'Menyinkronkan Database...', { showProgress: false, showBrand: false });
+      }
+
       try {
         const data = await ApiService.getInitialData();
         appState.effectiveDate = data.effectiveDate;
@@ -2179,30 +2143,51 @@
         appState.summary = data.summary;
 
         document.getElementById('headerEffDate').textContent = data.effectiveDate;
-        populateLineSelector(data.lines, true);
 
         const selector = document.getElementById('lineSelector');
-        if (autoSelectFirst && !selector.value && data.lines.length > 0) {
+        const prevSelected = selector.value;
+        selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
+        data.lines.forEach(line => {
+          const opt = document.createElement('option');
+          opt.value = line;
+          opt.textContent = line;
+          selector.appendChild(opt);
+        });
+
+        if (prevSelected && data.lines.includes(prevSelected)) {
+          selector.value = prevSelected;
+        } else if (autoSelectFirst && data.lines.length > 0) {
           selector.value = data.lines.includes('M-A01(BR)') ? 'M-A01(BR)' : data.lines[0];
           await loadSelectedLine();
         }
 
         renderDashboard();
         renderApmSummary();
-        await finishDatabaseLoading();
+
+        if (isInitialBoot) {
+          await finishDatabaseLoading();
+          switchTab('DASH');
+        } else {
+          showLoading(false);
+        }
+
         if (showToastMsg) showToast('Database berhasil diperbarui.', 'info');
       } catch (err) {
-        stopLoadingProgressTimer();
         showLoading(false);
         showToast('Gagal memuat database: ' + (err.message || err), 'error');
       }
     }
 
+    /**
+     * =========================================================================
+     * LOGIKA TAB 1: PENGECEKAN LINE SPV
+     * =========================================================================
+     */
     function onSearchEmployeeInput() {
       const input = document.getElementById('searchInput');
       const clearBtn = document.getElementById('btnClearSearch');
-      if (clearBtn) {
-        const hasVal = input && input.value.trim().length > 0;
+      if (clearBtn && input) {
+        const hasVal = input.value.length > 0;
         clearBtn.classList.toggle('hidden', !hasVal);
         clearBtn.classList.toggle('flex', hasVal);
       }
@@ -2218,11 +2203,6 @@
       onSearchEmployeeInput();
     }
 
-    /**
-     * =========================================================================
-     * LOGIKA TAB 1: PENGECEKAN LINE SPV
-     * =========================================================================
-     */
     async function loadSelectedLine() {
       const lineName = document.getElementById('lineSelector').value;
       if (!lineName) {
@@ -2350,7 +2330,7 @@
         const needsRemark = isTidak || isTambahan;
         const rowBg = isTambahan
           ? 'bg-indigo-50/70'
-          : (isTidak ? 'bg-rose-50/75' : (isSesuai ? 'bg-emerald-50/30' : 'bg-white'));
+          : (isTidak ? 'bg-rose-50/75' : (isSesuai ? 'bg-emerald-50/35' : 'bg-white'));
 
         const safeId = escapeHtml(emp.noId);
         const remarkMissing = needsRemark && !emp.remark.trim();
@@ -2361,7 +2341,7 @@
           : 'bg-rose-100 hover:bg-rose-200 text-rose-800';
 
         const chipsHtml = (!isLocked && needsRemark)
-          ? `<div class="flex flex-wrap gap-1.5 mt-2">
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">
               ${chipsList.map(r => `
                 <button type="button" onclick="applyQuickRemark('${safeId}', '${r}')"
                   class="text-[11px] px-2 py-0.5 rounded-md ${chipsColor} font-semibold transition">
@@ -2372,68 +2352,71 @@
           : '';
 
         const statusControlsHtml = isTambahan
-          ? `<div class="w-[136px] shrink-0 flex items-center justify-end gap-1 md:w-auto md:col-span-3 md:justify-center md:gap-2">
-              <span class="inline-flex items-center justify-center px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap">
+          ? `<div class="w-[136px] md:w-auto md:col-span-3 flex items-center justify-end md:justify-center gap-1.5 shrink-0">
+              <span class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-xs">
                 + Tambahan
               </span>
               ${!isLocked ? `
                 <button type="button" onclick="removeExtraEmployee('${safeId}')"
-                  class="px-2 md:px-2.5 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
                   ✕
                 </button>
               ` : ''}
             </div>`
-          : `<div class="w-[136px] shrink-0 flex items-center gap-1 md:w-auto md:col-span-3 md:justify-center md:gap-2">
+          : `<div class="w-[136px] md:w-auto md:col-span-3 flex items-center justify-end md:justify-center gap-1.5 shrink-0">
               <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Sesuai')"
-                class="flex-1 md:flex-none px-1.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
+                class="flex-1 md:flex-none px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isSesuai
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                     : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400 hover:bg-emerald-50'
                 } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
-                <span class="md:hidden">✓ Line</span><span class="hidden md:inline">✓ Di Line</span>
+                ✓ <span class="md:hidden">Line</span><span class="hidden md:inline">Di Line</span>
               </button>
               <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Tidak di Line')"
-                class="flex-1 md:flex-none px-1.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
+                class="flex-1 md:flex-none px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isTidak
-                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
                     : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400 hover:bg-rose-50'
                 } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
                 ✕ Tidak
               </button>
             </div>`;
 
-        return `
-          <div class="${rowBg} px-2.5 py-2 md:px-4 md:py-3 flex flex-col md:grid md:grid-cols-12 md:gap-3 md:items-center transition-colors">
-            <!-- Baris Utama (1 Baris Ringkas di HP, Sejajar Kolom Tabel di Desktop) -->
-            <div class="flex items-center gap-2 md:contents">
-              <div class="w-7 text-center text-xs md:text-sm font-semibold text-slate-500 tabular-nums shrink-0 md:w-auto md:col-span-1">
-                ${escapeHtml(emp.no)}
-              </div>
-              <div class="hidden md:block md:col-span-2 text-sm font-semibold text-slate-800 tabular-nums">
-                ${safeId}
-              </div>
-              <div class="flex-1 min-w-0 md:col-span-3">
-                <div class="font-bold text-[13px] md:text-sm text-slate-900 leading-tight truncate flex items-center gap-1.5">
-                  <span class="truncate">${escapeHtml(emp.nama)}</span>
-                  ${isTambahan ? '<span class="hidden md:inline-block shrink-0 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">Tambahan</span>' : ''}
-                </div>
-                <div class="md:hidden text-[11px] font-medium text-slate-500 tabular-nums leading-tight mt-0.5 truncate">
-                  ${safeId}
-                </div>
-              </div>
+        const remarkWrapClass = needsRemark
+          ? 'w-full pl-9 md:pl-0 md:col-span-3 pt-1 md:pt-0'
+          : 'hidden md:block md:col-span-3';
 
-              ${statusControlsHtml}
+        return `
+          <div class="${rowBg} px-2.5 py-2 md:px-4 md:py-3 flex flex-wrap md:grid md:grid-cols-12 gap-x-2 gap-y-1.5 md:gap-3 items-center transition-colors">
+            <div class="w-7 md:w-auto md:col-span-1 text-center text-xs font-bold text-slate-500 tabular-nums shrink-0">
+              ${escapeHtml(emp.no)}
             </div>
 
-            <!-- Input Remark: Tersembunyi di HP kecuali saat dipilih Tidak di Line / Tambahan -->
-            <div class="${needsRemark ? 'mt-2 pl-9 md:pl-0 md:mt-0' : 'hidden md:block'} md:col-span-3">
+            <div class="hidden md:block md:col-span-2 text-sm font-semibold text-slate-700 tabular-nums">
+              ${safeId}
+            </div>
+
+            <div class="flex-1 min-w-0 md:col-span-3">
+              <div class="font-bold text-[13px] md:text-sm text-slate-900 leading-tight truncate">
+                ${escapeHtml(emp.nama)}
+              </div>
+              <div class="md:hidden flex items-center gap-1.5 mt-0.5 text-[11px] font-semibold text-slate-500 tabular-nums">
+                <span>${safeId}</span>
+                ${isTambahan ? '<span class="text-[9px] font-extrabold uppercase px-1 py-0.2 rounded bg-indigo-100 text-indigo-800">Tambahan</span>' : ''}
+              </div>
+              ${isTambahan ? '<span class="hidden md:inline-block mt-0.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">Tambahan</span>' : ''}
+            </div>
+
+            ${statusControlsHtml}
+
+            <div class="${remarkWrapClass}">
               <input type="text"
                 id="remark_${safeId}"
                 value="${escapeHtml(emp.remark)}"
                 ${(!needsRemark || isLocked) ? 'disabled' : ''}
                 oninput="onRemarkInput('${safeId}', this)"
-                placeholder="${isTambahan ? 'Wajib tulis keterangan tambahan...' : (isTidak ? 'Wajib tulis alasan / pindah ke line mana...' : 'Aktif jika dipilih Tidak di Line')}"
-                class="w-full text-base sm:text-sm px-3 py-1.5 md:py-2 rounded-xl border outline-none transition ${
+                placeholder="${isTambahan ? 'Wajib tulis keterangan tambahan...' : (isTidak ? 'Wajib tulis alasan / pindah line...' : 'Aktif jika dipilih Tidak di Line')}"
+                class="w-full text-sm px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg md:rounded-xl border outline-none transition ${
                   remarkMissing
                     ? 'border-rose-500 bg-white ring-2 ring-rose-200'
                     : 'border-slate-300 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
@@ -2608,7 +2591,7 @@
       closeAddEmployeeModal();
       document.getElementById('searchInput').value = '';
       document.getElementById('filterStatus').value = 'ALL';
-      renderEmployeeList();
+      onSearchEmployeeInput();
       showToast(`Karyawan tambahan ${noId} (${nama}) berhasil masuk daftar Line ${appState.currentLineData.line}. Jangan lupa Simpan Draft / Approve.`, 'success');
     }
 
@@ -2782,8 +2765,10 @@
       const container = document.getElementById('apmSummaryBody');
       if (!container) return;
 
-      const query = (document.getElementById('apmSearchInput')?.value || '').toLowerCase().trim();
-      const filter = document.getElementById('apmFilterStatus')?.value || 'ALL';
+      const searchEl = document.getElementById('apmSearchInput');
+      const filterEl = document.getElementById('apmFilterStatus');
+      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+      const filter = filterEl ? filterEl.value : 'ALL';
 
       const filtered = appState.summary.filter(row => {
         const matchQuery = !query ||
@@ -2798,88 +2783,75 @@
       });
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-sm">Tidak ada data Line yang cocok.</div>`;
+        container.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data Line yang cocok dengan pencarian/filter.</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(row => {
         const safeLine = escapeHtml(row.line);
-        const isSpvDone = (row.spvStatus === 'Approved');
+        const canReview = (row.spvStatus === 'Approved');
         const isApmDone = (row.apmStatus === 'Approved');
         const tambahanCount = row.tambahan || 0;
 
-        const spvBadgeDesktop = isSpvDone
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ ${escapeHtml(row.spvName)}</span>
+        const spvDesktop = (row.spvStatus === 'Approved')
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 truncate max-w-full">✓ ${escapeHtml(row.spvName)}</span>
              <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${escapeHtml(row.spvTime)}</div>`
-          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${escapeHtml(row.spvStatus)}</span>`;
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${escapeHtml(row.spvStatus)}</span>`;
 
-        const apmBadgeDesktop = isApmDone
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">✓ ${escapeHtml(row.apmName)}</span>
+        const apmDesktop = isApmDone
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 truncate max-w-full">✓ ${escapeHtml(row.apmName)}</span>
              <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${escapeHtml(row.apmTime)}</div>`
-          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Menunggu</span>`;
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Menunggu</span>`;
 
-        // Status ringkas 2 baris untuk tampilan 1 layar HP
-        const spvMobile = isSpvDone
-          ? `<div class="text-[10px] font-bold text-emerald-700 truncate">Spv: ✓ ${escapeHtml(row.spvName)}</div>`
-          : `<div class="text-[10px] font-semibold text-amber-600 truncate">Spv: ${escapeHtml(row.spvStatus)}</div>`;
+        const spvMobile = (row.spvStatus === 'Approved')
+          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold truncate max-w-full">✓ Spv: ${escapeHtml(row.spvName)}</span>`
+          : `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(row.spvStatus)}</span>`;
 
         const apmMobile = isApmDone
-          ? `<div class="text-[10px] font-bold text-blue-700 truncate">APM: ✓ Final</div>`
-          : `<div class="text-[10px] font-medium text-slate-400 truncate">APM: Tunggu</div>`;
+          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold truncate max-w-full">✓ APM OK</span>`
+          : `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">APM: Tunggu</span>`;
 
-        const rowBg = isApmDone
-          ? 'bg-blue-50/35'
-          : (isSpvDone ? 'bg-emerald-50/30' : 'bg-white');
+        const rowBg = isApmDone ? 'bg-blue-50/30' : (canReview ? 'bg-emerald-50/30' : 'bg-white');
 
         return `
-          <div class="${rowBg} hover:bg-slate-50 px-2.5 py-2.5 md:px-4 md:py-3 flex md:grid md:grid-cols-12 items-center gap-2 transition">
-            <!-- Tampilan Mobile Ringkas: Line + Angka HC dalam 1 Kolom -->
-            <div class="flex-1 min-w-0 md:hidden">
-              <div class="font-extrabold text-[13px] text-navy-900 leading-tight truncate">${safeLine}</div>
-              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[10.5px] font-semibold tabular-nums">
+          <div class="${rowBg} hover:bg-slate-50 transition px-2.5 py-2.5 md:px-4 md:py-3 flex md:grid md:grid-cols-12 items-center gap-2">
+            <!-- Mobile & Desktop: Nama Line + Ringkasan HC (di Mobile) -->
+            <div class="flex-1 min-w-0 md:col-span-2">
+              <div class="font-extrabold text-[13px] md:text-sm text-navy-900 truncate">${safeLine}</div>
+              <div class="md:hidden flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10.5px] font-bold tabular-nums">
                 <span class="text-slate-600">HC:${row.totalHc}</span>
                 <span class="text-emerald-700">✓${row.sesuai}</span>
-                <span class="${row.tidakDiLine > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">✕${row.tidakDiLine}</span>
-                ${tambahanCount > 0 ? `<span class="text-indigo-600 font-bold">+${tambahanCount}</span>` : ''}
+                <span class="${row.tidakDiLine > 0 ? 'text-rose-600' : 'text-slate-400'}">✕${row.tidakDiLine}</span>
+                ${tambahanCount > 0 ? `<span class="text-indigo-600">+${tambahanCount}</span>` : ''}
               </div>
             </div>
 
-            <!-- Tampilan Mobile: Status Spv & APM -->
-            <div class="w-[96px] shrink-0 md:hidden leading-tight space-y-0.5">
+            <!-- Kolom Angka Khusus Desktop -->
+            <div class="hidden md:block md:col-span-1 text-center font-bold text-slate-800 tabular-nums">${row.totalHc}</div>
+            <div class="hidden md:block md:col-span-1 text-center font-bold text-emerald-700 tabular-nums">${row.sesuai}</div>
+            <div class="hidden md:block md:col-span-1 text-center font-bold tabular-nums ${row.tidakDiLine > 0 ? 'text-rose-600' : 'text-slate-400'}">${row.tidakDiLine}</div>
+            <div class="hidden md:block md:col-span-1 text-center font-bold tabular-nums ${tambahanCount > 0 ? 'text-indigo-600' : 'text-slate-400'}">${tambahanCount > 0 ? '+' + tambahanCount : '0'}</div>
+
+            <!-- Status Spv & APM Ringkas Khusus Mobile -->
+            <div class="w-[96px] md:hidden flex flex-col items-center gap-1 shrink-0 text-center">
               ${spvMobile}
               ${apmMobile}
             </div>
 
-            <!-- Tampilan Mobile: Tombol Aksi -->
-            <div class="w-[68px] shrink-0 md:hidden">
-              <button type="button" onclick="openApmReview('${safeLine}')" ${!isSpvDone ? 'disabled' : ''}
-                class="w-full py-1.5 px-1.5 rounded-lg text-[11px] font-bold transition text-center whitespace-nowrap ${
-                  isApmDone
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'
-                    : (isSpvDone
-                      ? 'bg-navy-900 hover:bg-navy-800 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-400 cursor-not-allowed')
-                }">
-                ${isApmDone ? 'Detail' : (isSpvDone ? 'Approve' : 'Belum')}
-              </button>
-            </div>
+            <!-- Status Spv & APM Khusus Desktop -->
+            <div class="hidden md:block md:col-span-2 min-w-0">${spvDesktop}</div>
+            <div class="hidden md:block md:col-span-2 min-w-0">${apmDesktop}</div>
 
-            <!-- Tampilan Desktop: 8 Kolom Tabel Penuh -->
-            <div class="hidden md:block md:col-span-2 font-extrabold text-sm text-navy-900 truncate">${safeLine}</div>
-            <div class="hidden md:block md:col-span-1 text-center font-bold text-sm text-slate-800 tabular-nums">${row.totalHc}</div>
-            <div class="hidden md:block md:col-span-1 text-center font-bold text-sm text-emerald-700 tabular-nums">${row.sesuai}</div>
-            <div class="hidden md:block md:col-span-1 text-center font-bold text-sm tabular-nums ${row.tidakDiLine > 0 ? 'text-rose-600' : 'text-slate-400'}">${row.tidakDiLine}</div>
-            <div class="hidden md:block md:col-span-1 text-center font-bold text-sm tabular-nums ${tambahanCount > 0 ? 'text-indigo-600' : 'text-slate-400'}">${tambahanCount > 0 ? '+' + tambahanCount : '0'}</div>
-            <div class="hidden md:block md:col-span-2 min-w-0">${spvBadgeDesktop}</div>
-            <div class="hidden md:block md:col-span-2 min-w-0">${apmBadgeDesktop}</div>
-            <div class="hidden md:block md:col-span-2 text-center">
-              <button type="button" onclick="openApmReview('${safeLine}')" ${!isSpvDone ? 'disabled' : ''}
-                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
-                  isSpvDone
-                    ? 'bg-navy-900 hover:bg-navy-800 text-white shadow-xs'
+            <!-- Tombol Aksi -->
+            <div class="w-[68px] md:w-auto md:col-span-2 text-center shrink-0">
+              <button type="button" onclick="openApmReview('${safeLine}')" ${!canReview ? 'disabled' : ''}
+                class="w-full md:w-auto px-2 md:px-3.5 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition whitespace-nowrap ${
+                  canReview
+                    ? (isApmDone ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs' : 'bg-navy-900 hover:bg-navy-800 text-white shadow-xs')
                     : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                 }">
-                ${isApmDone ? 'Lihat Detail' : 'Tinjau & Approve'}
+                <span class="md:hidden">${isApmDone ? 'Detail' : (canReview ? 'Approve' : 'Tunggu')}</span>
+                <span class="hidden md:inline">${isApmDone ? 'Lihat Detail' : 'Tinjau & Approve'}</span>
               </button>
             </div>
           </div>
@@ -2919,7 +2891,7 @@
                 return `
                   <li class="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <div class="flex flex-wrap items-center">
-                      <span class="text-xs sm:text-sm font-semibold text-slate-700 tabular-nums mr-2">${escapeHtml(e.noId)}</span>
+                      <span class="text-xs font-bold text-slate-700 tabular-nums mr-1.5">${escapeHtml(e.noId)}</span>
                       <span class="font-bold text-slate-900">${escapeHtml(e.nama)}</span>
                       ${statusTag}
                     </div>
@@ -3021,15 +2993,11 @@
       `;
     }
 
-    /**
-     * Menggambar Logo Resmi Hop Lun pada PDF (Posisi Kiri Atas)
-     */
     function drawHopLunLogoPdfLeft(doc, x = 14, y = 8.5, size = 16) {
       try {
         const logoPng = createHopLunLogoPng(240, false);
         doc.addImage(logoPng, 'PNG', x, y, size, size);
       } catch (e) {
-        // Fallback vektor dasar jika canvas gagal
         const r = size / 2;
         const cx = x + r;
         const cy = y + r;
@@ -3070,7 +3038,6 @@
 
       return `
         <div style="font-family:Inter, Arial, sans-serif; color:#000;">
-          <!-- Header Formulir: Logo di Sebelah Kiri -->
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #0F2537;">
             <div style="flex-shrink:0;">${getHopLunSvgHtml(46)}</div>
             <div>
@@ -3133,9 +3100,6 @@
       modal.classList.remove('flex');
     }
 
-    /**
-     * Download PDF langsung menggunakan jsPDF + AutoTable (Logo di sebelah KIRI)
-     */
     function downloadLinePdf(source) {
       const data = (source === 'APM') ? appState.apmReviewData : appState.currentLineData;
       if (!data) return;
@@ -3149,7 +3113,6 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-        // Header dengan Logo Hop Lun di sebelah KIRI
         drawHopLunLogoPdfLeft(doc, 14, 9, 16);
 
         doc.setFont('helvetica', 'bold');
@@ -3162,12 +3125,10 @@
         doc.setTextColor(51, 65, 85);
         doc.text(`Effective per ${data.effectiveDate}   |   Line: ${data.line}   |   Total HC: ${data.employees.length}`, 34, 21.5);
 
-        // Garis pemisah header
         doc.setDrawColor(15, 37, 55);
         doc.setLineWidth(0.5);
         doc.line(14, 27.5, 196, 27.5);
 
-        // Tabel Data Karyawan
         const bodyRows = data.employees.map(e => [
           e.no,
           e.noId,
@@ -3216,7 +3177,6 @@
           }
         });
 
-        // Blok Approval Line Spv & APM
         let finalY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 120) + 12;
         if (finalY > 255) {
           doc.addPage();
@@ -3270,9 +3230,6 @@
       }
     }
 
-    /**
-     * Export Excel (.xlsx) untuk 1 Line (Format Formulir HC Sewing)
-     */
     function exportLineExcel(source) {
       const data = (source === 'APM') ? appState.apmReviewData : appState.currentLineData;
       if (!data) return;
@@ -3430,9 +3387,6 @@
       }).join('');
     }
 
-    /**
-     * Export Report HR Lengkap Multi-Sheet (.xlsx)
-     */
     async function exportHrExcel() {
       if (typeof XLSX === 'undefined') {
         showToast('Library Excel belum termuat.', 'error');
@@ -3510,9 +3464,6 @@
       }
     }
 
-    /**
-     * Download PDF Report HR (Logo Hop Lun di sebelah KIRI)
-     */
     async function downloadHrReportPdf() {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('Library PDF belum termuat.', 'error');
@@ -3528,7 +3479,6 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-        // Header dengan Logo Hop Lun di sebelah KIRI
         drawHopLunLogoPdfLeft(doc, 14, 8.5, 16);
 
         doc.setFont('helvetica', 'bold');
@@ -3541,12 +3491,10 @@
         doc.setTextColor(51, 65, 85);
         doc.text(`Hop Lun   |   Effective per ${hr.effectiveDate}   |   Dicetak: ${formatNowLocal()}`, 34, 21);
 
-        // Garis pemisah header
         doc.setDrawColor(15, 37, 55);
         doc.setLineWidth(0.5);
         doc.line(14, 27, 283, 27);
 
-        // Tabel 1: Summary Per Line
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
         doc.setTextColor(15, 37, 55);
@@ -3565,7 +3513,6 @@
           headStyles: { fillColor: [15, 37, 55], textColor: [255, 255, 255] }
         });
 
-        // Tabel 2: Exception Report
         let nextY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 75) + 10;
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
@@ -3593,10 +3540,7 @@
 
     /**
      * =========================================================================
-     * FITUR UPLOAD LANGSUNG FILE XLSB / EXCEL
-     * Sheet: "Attend"
-     * Filter: "NEW POSITION / TITLE" mengandung "SEWING OPERATOR"
-     * Ambil: NewIDNo | NAME | SECTION
+     * FITUR UPLOAD LANGSUNG FILE XLSB / EXCEL (SHEET ATTEND)
      * =========================================================================
      */
     function triggerFolderUpload() {
@@ -3784,7 +3728,7 @@
               showLoading(false);
               showImportErrorBox(
                 `<b>Sheet "Attend" tidak ditemukan</b> pada file <b>${escapeHtml(file.name)}</b>.<br>` +
-                `Sheet yang tersedia di file ini: <span class="font-mono font-bold">${escapeHtml(sheetNames.join(', ') || '(kosong)')}</span>.`
+                `Sheet yang tersedia di file ini: <span class="font-bold">${escapeHtml(sheetNames.join(', ') || '(kosong)')}</span>.`
               );
               showToast('Sheet "Attend" tidak ditemukan di dalam file.', 'error');
               event.target.value = '';
@@ -3808,7 +3752,7 @@
               showImportErrorBox(
                 `<b>Kolom wajib tidak lengkap di Sheet "${escapeHtml(targetSheetName)}"</b>.<br>` +
                 `Pastikan terdapat kolom <b>NewIDNo</b>, <b>NAME</b>, <b>SECTION</b>, dan <b>NEW POSITION / TITLE</b>.` +
-                (sampleHeaders.length ? `<div class="mt-2 font-mono text-[11px] text-rose-700">${sampleHeaders.map(escapeHtml).join('<br>')}</div>` : '')
+                (sampleHeaders.length ? `<div class="mt-2 text-[11px] text-rose-700">${sampleHeaders.map(escapeHtml).join('<br>')}</div>` : '')
               );
               showToast('Header kolom (NewIDNo, NAME, SECTION, NEW POSITION / TITLE) tidak ditemukan di sheet Attend.', 'error');
               event.target.value = '';
@@ -3862,7 +3806,7 @@
               showImportErrorBox(
                 `<b>Tidak ditemukan baris dengan kolom "${escapeHtml(colMap.matchedNames.position)}" mengandung "SEWING OPERATOR"</b> di Sheet <b>${escapeHtml(targetSheetName)}</b> ` +
                 `(${skippedOtherPosition} baris posisi lain dilewati).<br>` +
-                `Contoh isi kolom posisi yang terbaca: <span class="font-mono">${escapeHtml(contohPos)}</span>`
+                `Contoh isi kolom posisi yang terbaca: <span class="font-semibold">${escapeHtml(contohPos)}</span>`
               );
               showToast('Tidak ada data mengandung "SEWING OPERATOR" pada kolom posisi.', 'error');
               event.target.value = '';
@@ -3879,8 +3823,8 @@
 
             document.getElementById('importPreviewBody').innerHTML = parsedRows.slice(0, 15).map(r => `
               <tr>
-                <td class="py-1.5 px-3 text-slate-500">${escapeHtml(r.no)}</td>
-                <td class="py-1.5 px-3 font-semibold tabular-nums">${escapeHtml(r.noId)}</td>
+                <td class="py-1.5 px-3 text-slate-500 tabular-nums">${escapeHtml(r.no)}</td>
+                <td class="py-1.5 px-3 font-semibold text-slate-700 tabular-nums">${escapeHtml(r.noId)}</td>
                 <td class="py-1.5 px-3">${escapeHtml(r.nama)}</td>
                 <td class="py-1.5 px-3 font-semibold text-navy-900">${escapeHtml(r.line)}</td>
               </tr>
@@ -3921,55 +3865,58 @@
         okText: 'Ya, Simpan Database',
         okClass: 'bg-indigo-600 hover:bg-indigo-700',
         onConfirm: async () => {
-          showLoading(true, 'Menyimpan database Sewing Operator...');
-          try {
-            const allRows = appState.pendingImportRows;
-            const CHUNK_SIZE = 800;
-            let lastRes = null;
+          const allRows = appState.pendingImportRows.slice();
+          const CHUNK_SIZE = 800;
 
-            if (allRows.length <= CHUNK_SIZE) {
-              showLoading(true, 'Menyimpan Database...', {
+          try {
+            let finalRes = null;
+
+            if (IS_VERCEL_API && allRows.length > CHUNK_SIZE) {
+              const totalChunks = Math.ceil(allRows.length / CHUNK_SIZE);
+              showLoading(true, 'Membuat Database...', {
                 showProgress: true,
-                showBrand: false,
-                percent: 60,
-                subText: `Mengirim ${allRows.length} data Sewing Operator...`
+                showBrand: true,
+                percent: 5,
+                subText: `Mengirim ${allRows.length} data dalam ${totalChunks} bagian...`
               });
-              lastRes = await ApiService.importMasterData({
+
+              for (let c = 0; c < totalChunks; c++) {
+                const startPct = Math.round((c / totalChunks) * 90) + 5;
+                setLoadingProgress(startPct, `Menyimpan bagian ${c + 1} dari ${totalChunks} (${allRows.length} data)...`);
+                const chunkRows = allRows.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
+                const chunkMode = (c === 0) ? mode : 'APPEND';
+                finalRes = await ApiService.importMasterData({
+                  effectiveDate: effDate,
+                  mode: chunkMode,
+                  rows: chunkRows
+                });
+              }
+              await finishDatabaseLoading();
+            } else {
+              startDatabaseLoading();
+              finalRes = await ApiService.importMasterData({
                 effectiveDate: effDate,
                 mode: mode,
                 rows: allRows
               });
-              setLoadingProgress(100, 'Selesai menyimpan ke database!');
-            } else {
-              const totalChunks = Math.ceil(allRows.length / CHUNK_SIZE);
-              for (let c = 0; c < totalChunks; c++) {
-                const start = c * CHUNK_SIZE;
-                const chunkRows = allRows.slice(start, start + CHUNK_SIZE);
-                const pct = Math.round(((c + 1) / totalChunks) * 95);
-                showLoading(true, 'Menyimpan Database...', {
-                  showProgress: true,
-                  showBrand: false,
-                  percent: pct,
-                  subText: `Batch ${c + 1} / ${totalChunks} (${Math.min(start + CHUNK_SIZE, allRows.length)} / ${allRows.length} karyawan)`
-                });
-                lastRes = await ApiService.importMasterData({
-                  effectiveDate: effDate,
-                  mode: c === 0 ? mode : 'APPEND',
-                  rows: chunkRows
-                });
-              }
-              setLoadingProgress(100, 'Seluruh data berhasil disimpan!');
+              await finishDatabaseLoading();
             }
 
-            const res = lastRes;
             cancelImportPreview();
-            appState.effectiveDate = res.initialData.effectiveDate;
-            appState.lines = res.initialData.lines;
-            appState.summary = res.initialData.summary;
-            appState.hrData = res.hrData;
+            appState.effectiveDate = finalRes.initialData.effectiveDate;
+            appState.lines = finalRes.initialData.lines;
+            appState.summary = finalRes.initialData.summary;
+            appState.hrData = finalRes.hrData;
 
             document.getElementById('headerEffDate').textContent = appState.effectiveDate;
-            populateLineSelector(appState.lines, false);
+            const selector = document.getElementById('lineSelector');
+            selector.innerHTML = '<option value="">-- Pilih Section / Line --</option>';
+            appState.lines.forEach(line => {
+              const opt = document.createElement('option');
+              opt.value = line;
+              opt.textContent = line;
+              selector.appendChild(opt);
+            });
             appState.currentLineData = null;
             document.getElementById('emptyLineState').classList.remove('hidden');
             document.getElementById('lineWorkspace').classList.add('hidden');
@@ -3977,11 +3924,10 @@
             renderDashboard();
             renderHrReport();
             renderApmSummary();
-            showToast(`Berhasil menyimpan ${allRows.length} data Sewing Operator ke database!`, 'success');
+            showToast(`Berhasil menyimpan ${allRows.length} data Sewing Operator ke Database!`, 'success');
           } catch (err) {
-            showToast('Gagal menyimpan import: ' + (err.message || err), 'error');
-          } finally {
             showLoading(false);
+            showToast('Gagal menyimpan import: ' + (err.message || err), 'error');
           }
         }
       });
