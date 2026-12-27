@@ -206,7 +206,7 @@
             <input type="text" id="addNoId" placeholder="Contoh: SR270001"
               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); lookupExtraEmployee(); }"
               oninput="resetLookupState()"
-              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono font-bold uppercase text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold uppercase tabular-nums text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
             <button type="button" id="btnLookupId" onclick="lookupExtraEmployee()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shrink-0 shadow-sm">
               Cari ID
             </button>
@@ -453,10 +453,10 @@
         </div>
 
         <!-- Toolbar Pencarian, Filter & Aksi Cepat -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
-          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-            <input type="text" id="searchInput" oninput="renderEmployeeList()" placeholder="Cari No ID atau Nama karyawan..." class="w-full sm:flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-            <select id="filterStatus" onchange="renderEmployeeList()" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm bg-white font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-2.5 sm:gap-3 justify-between items-stretch lg:items-center">
+          <div class="flex flex-col sm:flex-row gap-2 sm:gap-2.5 flex-1">
+            <input type="text" id="searchInput" oninput="renderEmployeeList()" placeholder="Cari No ID atau Nama karyawan..." class="w-full sm:flex-1 border border-slate-300 rounded-xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <select id="filterStatus" onchange="renderEmployeeList()" class="border border-slate-300 rounded-xl px-3 sm:px-3.5 py-2 sm:py-2.5 text-base sm:text-sm bg-white font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
               <option value="ALL">Semua Status</option>
               <option value="BELUM">Belum Dicek</option>
               <option value="SESUAI">Di Line (Sesuai)</option>
@@ -465,18 +465,25 @@
             </select>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-            <button type="button" id="btnAddEmployee" onclick="openAddEmployeeModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap">
-              + Tambah Karyawan
+          <div class="grid grid-cols-2 sm:flex gap-2 shrink-0">
+            <button type="button" id="btnAddEmployee" onclick="openAddEmployeeModal()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap text-center">
+              + Tambah
             </button>
-            <button type="button" id="btnMarkAll" onclick="markAllSesuai()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition whitespace-nowrap">
-              ✓ Tandai Semua "Di Line"
+            <button type="button" id="btnMarkAll" onclick="markAllSesuai()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition whitespace-nowrap text-center">
+              ✓ Semua Di Line
             </button>
           </div>
         </div>
 
-        <!-- Daftar Karyawan (Responsif: Tabel di Desktop, Kartu Rapi di Mobile) -->
+        <!-- Daftar Karyawan (Ringkas 1 Baris Tabel di HP & 5 Kolom di Desktop) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Header Kolom Ringkas Khusus Mobile -->
+          <div class="flex md:hidden items-center bg-navy-900 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-2.5 gap-2">
+            <div class="w-7 text-center shrink-0">No</div>
+            <div class="flex-1 min-w-0">Nama &amp; No ID</div>
+            <div class="w-[136px] text-center shrink-0">Status</div>
+          </div>
+
           <!-- Header Kolom Khusus Desktop -->
           <div class="hidden md:grid md:grid-cols-12 bg-navy-900 text-white text-xs font-bold uppercase tracking-wider px-4 py-3.5 gap-3 items-center">
             <div class="col-span-1 text-center">No</div>
@@ -1903,28 +1910,28 @@
           : '';
 
         const statusControlsHtml = isTambahan
-          ? `<div class="md:col-span-3 flex items-center gap-2 md:justify-center">
-              <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">
+          ? `<div class="w-[136px] shrink-0 flex items-center justify-end gap-1 md:w-auto md:col-span-3 md:justify-center md:gap-2">
+              <span class="inline-flex items-center justify-center px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap">
                 + Tambahan
               </span>
               ${!isLocked ? `
                 <button type="button" onclick="removeExtraEmployee('${safeId}')"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
-                  Hapus
+                  class="px-2 md:px-2.5 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
+                  ✕
                 </button>
               ` : ''}
             </div>`
-          : `<div class="md:col-span-3 flex items-center gap-2 md:justify-center">
+          : `<div class="w-[136px] shrink-0 flex items-center gap-1 md:w-auto md:col-span-3 md:justify-center md:gap-2">
               <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Sesuai')"
-                class="flex-1 md:flex-none px-3 py-2 md:py-1.5 rounded-xl text-xs font-bold border transition ${
+                class="flex-1 md:flex-none px-1.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isSesuai
                     ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                     : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400 hover:bg-emerald-50'
                 } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
-                ✓ Di Line
+                <span class="md:hidden">✓ Line</span><span class="hidden md:inline">✓ Di Line</span>
               </button>
               <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Tidak di Line')"
-                class="flex-1 md:flex-none px-3 py-2 md:py-1.5 rounded-xl text-xs font-bold border transition ${
+                class="flex-1 md:flex-none px-1.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isTidak
                     ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
                     : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400 hover:bg-rose-50'
@@ -1934,39 +1941,37 @@
             </div>`;
 
         return `
-          <div class="${rowBg} px-4 py-3.5 md:py-3 grid grid-cols-1 md:grid-cols-12 gap-3 items-center transition-colors">
-            <div class="hidden md:block md:col-span-1 text-center text-xs font-bold text-slate-500">
-              ${escapeHtml(emp.no)}
-            </div>
-            <div class="hidden md:block md:col-span-2 font-mono text-xs font-bold text-slate-700">
-              ${safeId}
-            </div>
-            <div class="md:col-span-3 flex items-center justify-between md:block">
-              <div>
-                <div class="flex items-center gap-2 md:hidden mb-0.5">
-                  <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[11px] font-bold">#${escapeHtml(emp.no)}</span>
-                  <span class="font-mono text-xs font-bold text-slate-600">${safeId}</span>
+          <div class="${rowBg} px-2.5 py-2 md:px-4 md:py-3 flex flex-col md:grid md:grid-cols-12 md:gap-3 md:items-center transition-colors">
+            <!-- Baris Utama (1 Baris Ringkas di HP, Sejajar Kolom Tabel di Desktop) -->
+            <div class="flex items-center gap-2 md:contents">
+              <div class="w-7 text-center text-xs md:text-sm font-semibold text-slate-500 tabular-nums shrink-0 md:w-auto md:col-span-1">
+                ${escapeHtml(emp.no)}
+              </div>
+              <div class="hidden md:block md:col-span-2 text-sm font-semibold text-slate-800 tabular-nums">
+                ${safeId}
+              </div>
+              <div class="flex-1 min-w-0 md:col-span-3">
+                <div class="font-bold text-[13px] md:text-sm text-slate-900 leading-tight truncate flex items-center gap-1.5">
+                  <span class="truncate">${escapeHtml(emp.nama)}</span>
+                  ${isTambahan ? '<span class="hidden md:inline-block shrink-0 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">Tambahan</span>' : ''}
                 </div>
-                <div class="font-bold text-sm text-slate-900 leading-snug flex flex-wrap items-center gap-1.5">
-                  <span>${escapeHtml(emp.nama)}</span>
-                  ${isTambahan ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">Tambahan</span>' : ''}
+                <div class="md:hidden text-[11px] font-medium text-slate-500 tabular-nums leading-tight mt-0.5 truncate">
+                  ${safeId}
                 </div>
               </div>
-              <span class="md:hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
-                ${escapeHtml(emp.line)}
-              </span>
+
+              ${statusControlsHtml}
             </div>
 
-            ${statusControlsHtml}
-
-            <div class="md:col-span-3">
+            <!-- Input Remark: Tersembunyi di HP kecuali saat dipilih Tidak di Line / Tambahan -->
+            <div class="${needsRemark ? 'mt-2 pl-9 md:pl-0 md:mt-0' : 'hidden md:block'} md:col-span-3">
               <input type="text"
                 id="remark_${safeId}"
                 value="${escapeHtml(emp.remark)}"
                 ${(!needsRemark || isLocked) ? 'disabled' : ''}
                 oninput="onRemarkInput('${safeId}', this)"
                 placeholder="${isTambahan ? 'Wajib tulis keterangan tambahan...' : (isTidak ? 'Wajib tulis alasan / pindah ke line mana...' : 'Aktif jika dipilih Tidak di Line')}"
-                class="w-full text-base sm:text-sm px-3 py-2 rounded-xl border outline-none transition ${
+                class="w-full text-base sm:text-sm px-3 py-1.5 md:py-2 rounded-xl border outline-none transition ${
                   remarkMissing
                     ? 'border-rose-500 bg-white ring-2 ring-rose-200'
                     : 'border-slate-300 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
@@ -2388,7 +2393,7 @@
                 return `
                   <li class="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <div class="flex flex-wrap items-center">
-                      <span class="font-mono text-xs font-bold text-slate-700 mr-1.5">${escapeHtml(e.noId)}</span>
+                      <span class="text-xs sm:text-sm font-semibold text-slate-700 tabular-nums mr-2">${escapeHtml(e.noId)}</span>
                       <span class="font-bold text-slate-900">${escapeHtml(e.nama)}</span>
                       ${statusTag}
                     </div>
@@ -2520,7 +2525,7 @@
         return `
         <tr>
           <td style="text-align:center; border:1px solid #334155; padding:4px 6px;">${escapeHtml(e.no)}</td>
-          <td style="text-align:center; border:1px solid #334155; padding:4px 6px; font-family:monospace;">${escapeHtml(e.noId)}</td>
+          <td style="text-align:center; border:1px solid #334155; padding:4px 6px; font-variant-numeric:tabular-nums;">${escapeHtml(e.noId)}</td>
           <td style="border:1px solid #334155; padding:4px 8px;">${escapeHtml(e.nama)}</td>
           <td style="text-align:center; border:1px solid #334155; padding:4px 6px;">${escapeHtml(e.line)}</td>
           <td style="border:1px solid #334155; padding:4px 8px; ${remarkStyle}">${escapeHtml(e.remark)}</td>
@@ -2888,7 +2893,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-3 px-3 font-bold text-navy-900 whitespace-nowrap">${escapeHtml(e.line)}</td>
-            <td class="py-3 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(e.noId)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(e.noId)}</td>
             <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(e.nama)}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">${badge}</td>
             <td class="py-3 px-3 font-medium ${isExtra ? 'text-indigo-800' : 'text-rose-700'}">${escapeHtml(e.remark)}</td>
@@ -3348,7 +3353,7 @@
             document.getElementById('importPreviewBody').innerHTML = parsedRows.slice(0, 15).map(r => `
               <tr>
                 <td class="py-1.5 px-3 text-slate-500">${escapeHtml(r.no)}</td>
-                <td class="py-1.5 px-3 font-mono font-bold">${escapeHtml(r.noId)}</td>
+                <td class="py-1.5 px-3 font-semibold tabular-nums">${escapeHtml(r.noId)}</td>
                 <td class="py-1.5 px-3">${escapeHtml(r.nama)}</td>
                 <td class="py-1.5 px-3 font-semibold text-navy-900">${escapeHtml(r.line)}</td>
               </tr>
