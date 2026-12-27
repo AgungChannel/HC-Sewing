@@ -838,7 +838,7 @@
      * Biarkan kosong ('') jika dibuka langsung di GAS atau Mode Preview.
      * =========================================================================
      */
-    const GAS_API_URL = '';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3jmO_SPBo9K1h4D1yAP2dXpdw2tr9A_lxevLt-w7Wf5oHZy3ouNBIoU-5oAxpxkY9A/exec';
 
     const IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
     const IS_VERCEL_API = (!IS_GAS && GAS_API_URL.trim() !== '');

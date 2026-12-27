@@ -1,0 +1,18 @@
+{
+  "name": "Aplikasi HC Sewing",
+  "short_name": "HC Sewing",
+  "description": "Aplikasi Pengecekan HC Sewing, Approval Line Spv & APM, serta Report HR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F2537",
+  "theme_color": "#0F2537",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230F2537'/%3E%3Ccircle cx='256' cy='256' r='205' fill='%23E09AC2'/%3E%3Cg fill='none' stroke='%23F4E729' stroke-width='23' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M144 144 L144 256 M195 138 L200 256 M144 200 L195 195'/%3E%3Cpath d='M276 153 C230 148 220 190 225 220 C230 252 266 261 286 236 C302 215 292 184 266 189 C246 194 241 220 261 225 C271 225 271 210 261 210'/%3E%3Cpath d='M328 138 L322 271 M328 169 C369 164 384 200 353 220 C343 230 328 230 322 230'/%3E%3Cpath d='M169 292 L169 358 L210 358'/%3E%3Cpath d='M230 282 C230 333 246 368 261 363 C276 358 282 322 282 282'/%3E%3Cpath d='M312 368 L317 297 L363 363 L368 282'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
