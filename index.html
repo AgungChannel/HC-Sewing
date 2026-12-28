@@ -219,44 +219,85 @@
   </div>
 
   <!-- ==================== MODAL TAMBAH KARYAWAN DI LUAR LINE ==================== -->
-  <div id="addEmployeeModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between">
+  <div id="addEmployeeModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-sm sm:text-base">Tambah Karyawan ke Line <span id="addModalLineName" class="text-amber-300"></span></h3>
-          <p class="text-xs text-indigo-200 mt-0.5">Ketik NO ID untuk mencari otomatis dari master, lalu isi Remark tambahan.</p>
+          <p class="text-xs text-indigo-200 mt-0.5">Cari berdasarkan Nama atau NO ID dari tabel master, klik Pilih, lalu isi Remark tambahan.</p>
         </div>
         <button type="button" onclick="closeAddEmployeeModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition">
           ✕
         </button>
       </div>
 
-      <div class="p-5 space-y-4">
-        <!-- Input NO ID + Tombol Cari -->
-        <div>
-          <label for="addNoId" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-            NO ID Karyawan <span class="text-rose-500">*</span>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Pencarian Master Berdasarkan Nama & NO ID + Tabel Hasil -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <label for="addSearchQuery" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Cari Karyawan di Master (Nama atau NO ID)
           </label>
           <div class="flex gap-2">
-            <input type="text" id="addNoId" placeholder="Contoh: SR270001"
-              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); lookupExtraEmployee(); }"
-              oninput="resetLookupState()"
-              class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold uppercase tabular-nums text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
-            <button type="button" id="btnLookupId" onclick="lookupExtraEmployee()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shrink-0 shadow-sm">
-              Cari ID
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+              <input type="text" id="addSearchQuery" placeholder="Ketik Nama atau NO ID (contoh: SITI / SR270001)..."
+                oninput="onAddSearchInput()"
+                onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchMasterEmployees(true); }"
+                class="w-full border border-slate-300 bg-white rounded-xl pl-9 pr-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <button type="button" id="btnLookupId" onclick="searchMasterEmployees(true)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shrink-0 shadow-sm">
+              Cari
             </button>
           </div>
-          <!-- Hasil Pencarian NO ID -->
-          <div id="lookupStatusBox" class="hidden mt-2 px-3 py-2 rounded-xl text-xs font-medium"></div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span id="addSearchMeta">Memuat daftar master karyawan...</span>
+            <button type="button" onclick="searchMasterEmployees(true)" class="text-indigo-700 hover:underline font-semibold">↻ Muat ulang master</button>
+          </div>
+
+          <!-- Tabel Hasil Pencarian Master -->
+          <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-navy-900 text-white text-[10.5px] uppercase tracking-wider z-10">
+                <tr>
+                  <th class="py-2 px-2.5">NO ID</th>
+                  <th class="py-2 px-2.5">Nama Karyawan</th>
+                  <th class="py-2 px-2.5">Line Asal</th>
+                  <th class="py-2 px-2.5 text-center w-20">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="addSearchTableBody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="4" class="py-5 px-3 text-center text-slate-400">Menyiapkan data master...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Status Karyawan Terpilih -->
+          <div id="lookupStatusBox" class="hidden px-3 py-2 rounded-xl text-xs font-medium"></div>
         </div>
 
-        <!-- Input Nama Karyawan -->
-        <div>
-          <label for="addNama" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-            Nama Lengkap Karyawan <span class="text-rose-500">*</span>
-          </label>
-          <input type="text" id="addNama" placeholder="Otomatis terisi jika ditemukan, atau ketik manual..."
-            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold uppercase text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+        <!-- Form Data Karyawan Terpilih / Input Manual -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5">
+            <label for="addNoId" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              NO ID Karyawan <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="addNoId" placeholder="Contoh: SR270001"
+              oninput="resetLookupState()"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold uppercase tabular-nums text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+
+          <div class="sm:col-span-7">
+            <label for="addNama" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+              Nama Lengkap Karyawan <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="addNama" placeholder="Terisi otomatis dari tabel, atau ketik manual..."
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold uppercase text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
         </div>
 
         <!-- Input Remark Tambahan -->
@@ -272,7 +313,7 @@
         </div>
       </div>
 
-      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5 shrink-0">
         <button type="button" onclick="closeAddEmployeeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
           Batal
         </button>
@@ -323,6 +364,62 @@
         </button>
         <button type="button" onclick="submitHrPassword()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-navy-900 hover:bg-navy-800 shadow-sm transition">
           Buka Menu HR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BUKA KUNCI / EDIT ULANG LINE FINAL ==================== -->
+  <div id="reopenLineModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-base">🔓</span>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Buka Kunci Line <span id="reopenModalLineName" class="underline"></span></h3>
+            <p class="text-[11px] text-amber-100">Reset status Final APM agar data bisa diedit ulang</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeReopenLineModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+          Status <b>Final Approved (APM)</b> akan dikembalikan ke <b>Menunggu</b> dan status <b>Line Spv</b> menjadi <b>Draft</b> sehingga data karyawan &amp; remark dapat diubah kembali, lalu di-Approve ulang oleh Spv dan APM.
+        </div>
+
+        <div>
+          <label for="reopenReasonInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            Alasan Revisi / Edit Ulang <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="reopenReasonInput" placeholder="Contoh: Revisi status karyawan pindah line / salah remark..."
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <div id="reopenPwdFieldWrap">
+          <label for="reopenPasswordInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+            Password Otorisasi HR / Admin <span class="text-rose-500">*</span>
+          </label>
+          <input type="password" id="reopenPasswordInput" autocomplete="off" placeholder="Masukkan password HR untuk membuka kunci..."
+            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmReopenLine(); }"
+            oninput="document.getElementById('reopenPasswordError').classList.add('hidden')"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+          <p id="reopenPasswordError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">
+            Password otorisasi salah. Silakan coba lagi.
+          </p>
+        </div>
+
+        <div id="reopenHrUnlockedBadge" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+          ✓ Sesi HR sudah terbuka — Anda dapat langsung membuka kunci Line ini.
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeReopenLineModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+          Batal
+        </button>
+        <button type="button" onclick="confirmReopenLine()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition">
+          🔓 Buka Kunci &amp; Edit Ulang
         </button>
       </div>
     </div>
@@ -396,11 +493,15 @@
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <!-- Lampu Indikator Hijau (Database Online / Siap) di dekat tombol Sync -->
-            <span id="dbStatusLight" title="Database Terhubung & Siap" class="relative flex h-3 w-3 shrink-0">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            </span>
+            <!-- Tombol Indikator Status Database (Live Google Sheets vs Mode Simulasi Lokal) -->
+            <button type="button" id="dbModeBadge" onclick="toggleConnectionMode()" title="Klik untuk beralih antara Live Google Sheets dan Mode Simulasi"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold transition">
+              <span id="dbStatusLight" class="relative flex h-2.5 w-2.5 shrink-0">
+                <span id="dbStatusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span id="dbStatusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              </span>
+              <span id="dbModeLabel" class="text-emerald-200 hidden sm:inline">Live Sheets</span>
+            </button>
             <button type="button" onclick="refreshAll(true)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition shrink-0">
               ↻ Sync
             </button>
@@ -597,11 +698,17 @@
         </div>
 
         <!-- Banner Terkunci (Jika sudah Final Approve oleh APM) -->
-        <div id="lockedBanner" class="hidden bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3.5 rounded-2xl text-sm flex items-start gap-3">
-          <span class="text-base leading-none mt-0.5">🔒</span>
-          <div>
-            <b>Data Terkunci (Final Approved)</b> — Line ini telah disetujui oleh <b>Line Spv</b> dan <b>APM</b>. Anda tetap dapat meninjau atau mencetak formulir laporan.
+        <div id="lockedBanner" class="hidden bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3.5 rounded-2xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="text-base leading-none mt-0.5">🔒</span>
+            <div>
+              <b>Data Terkunci (Final Approved)</b> — Line ini telah disetujui oleh <b>Line Spv</b> dan <b>APM</b>. Anda tetap dapat meninjau/mencetak formulir, atau buka kunci jika perlu revisi.
+            </div>
           </div>
+          <button type="button" onclick="openReopenLineModal(appState.currentLineData && appState.currentLineData.line)"
+            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0 self-start sm:self-center">
+            🔓 Buka Kunci / Edit Ulang
+          </button>
         </div>
 
         <!-- Toolbar Pencarian No ID / Nama, Filter & Aksi Cepat (Ringkas 1 Baris di HP) -->
@@ -831,9 +938,9 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Report HR — Rekapitulasi &amp; Exception HC Sewing</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Report HR — Rekapitulasi &amp; Data HC Sewing</h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Otomatis mengumpulkan seluruh karyawan <b>Tidak di Line</b> dan <b>Tambahan</b> dari semua Section/Line.
+              Menampilkan seluruh data karyawan: <b>Sesuai (Di Line)</b>, <b>Tidak di Line</b>, <b>Tambahan</b>, maupun <b>Belum Dicek</b> dari semua Section/Line.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -886,32 +993,66 @@
           </div>
         </div>
 
-        <!-- Filter Tabel Exception HR -->
-        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between pt-1">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Daftar Exception HC (Perlu Tindak Lanjut HR)
-          </h3>
-          <div class="flex flex-wrap gap-2">
+        <!-- Panel Buka Kunci Line yang Sudah Final Approved -->
+        <div id="hrApprovedLinesPanel" class="hidden rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-blue-900 uppercase tracking-wider">
+              🔒 Line Berstatus Final Approved (APM) — Klik Buka Kunci untuk Edit Ulang
+            </div>
+          </div>
+          <div id="hrApprovedLinesList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Tab Pill Kategori Data HR (Termasuk Sesuai Line) -->
+        <div class="flex flex-wrap gap-1.5 pt-1" id="hrCategoryPills">
+          <button type="button" data-hr-filter="ALL" onclick="setHrFilterType('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-xs transition">
+            Semua Data (<span id="hrCountAll">0</span>)
+          </button>
+          <button type="button" data-hr-filter="Sesuai" onclick="setHrFilterType('Sesuai')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+            ✓ Sesuai Line (<span id="hrCountSesuai">0</span>)
+          </button>
+          <button type="button" data-hr-filter="Tidak di Line" onclick="setHrFilterType('Tidak di Line')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">
+            ✕ Tidak di Line (<span id="hrCountTidak">0</span>)
+          </button>
+          <button type="button" data-hr-filter="Tambahan" onclick="setHrFilterType('Tambahan')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">
+            + Tambahan (<span id="hrCountTambahan">0</span>)
+          </button>
+          <button type="button" data-hr-filter="EXCEPTION" onclick="setHrFilterType('EXCEPTION')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+            ⚠ Exception Saja (<span id="hrCountException">0</span>)
+          </button>
+          <button type="button" data-hr-filter="BELUM" onclick="setHrFilterType('BELUM')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+            Belum Dicek (<span id="hrCountBelum">0</span>)
+          </button>
+        </div>
+
+        <!-- Filter Line & Pencarian Data HR -->
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+          <div class="text-xs font-semibold text-slate-500" id="hrTableShowingInfo">
+            Menampilkan 0 data karyawan
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+              <input type="text" id="hrSearchInput" oninput="renderHrExceptionTable()" placeholder="Cari No ID / Nama / Remark..."
+                class="w-full sm:w-60 border border-slate-300 bg-slate-50 focus:bg-white rounded-xl pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
             <select id="hrFilterLine" onchange="renderHrExceptionTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="ALL">Semua Line</option>
-            </select>
-            <select id="hrFilterType" onchange="renderHrExceptionTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="ALL">Semua Exception</option>
-              <option value="Tidak di Line">Hanya Tidak di Line</option>
-              <option value="Tambahan">Hanya Tambahan</option>
             </select>
           </div>
         </div>
 
-        <!-- Tabel Exception HR -->
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <!-- Tabel Lengkap Data HR (Termasuk Sesuai Line, Tidak di Line, Tambahan) -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[460px] overflow-y-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
+            <thead class="sticky top-0 z-10">
               <tr class="bg-navy-900 text-white text-[11px] sm:text-xs uppercase tracking-wider">
                 <th class="py-3 px-3">Line</th>
                 <th class="py-3 px-3">No ID</th>
                 <th class="py-3 px-3">Nama Karyawan</th>
-                <th class="py-3 px-3 text-center">Kategori</th>
+                <th class="py-3 px-3 text-center">Status di Line</th>
                 <th class="py-3 px-3">Remark</th>
                 <th class="py-3 px-3">Status Approval</th>
               </tr>
@@ -1055,7 +1196,9 @@
      * =========================================================================
      * KONFIGURASI BACKEND (VERCEL / GITHUB -> GOOGLE APPS SCRIPT API)
      * -------------------------------------------------------------------------
-     * Saat deploy ke GitHub & Vercel, tempel URL Web App GAS (/exec) di bawah:
+     * Terhubung otomatis ke Web App Google Apps Script Anda (/exec).
+     * Jika dijalankan di Preview sandbox yang membatasi akses eksternal,
+     * aplikasi otomatis beralih ke Mode Simulasi Lokal agar tetap berjalan penuh.
      * =========================================================================
      */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3jmO_SPBo9K1h4D1yAP2dXpdw2tr9A_lxevLt-w7Wf5oHZy3ouNBIoU-5oAxpxkY9A/exec';
@@ -1078,22 +1221,86 @@
       apmReviewData: null,
       hrData: null,
       hrUnlocked: false,
+      hrFilterType: 'ALL',
+      masterEmployeesCache: null,
+      reopenTargetLine: '',
       pendingImportRows: [],
       lastPreviewSource: 'SPV',
-      deferredInstallPrompt: null
+      deferredInstallPrompt: null,
+      useLocalFallback: false
     };
 
     // Fallback memori jika localStorage diblokir oleh sandbox iframe
     let memoryDbFallback = null;
 
     /**
-     * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS & Anti-Multi-Akun)
+     * Cek apakah saat ini menggunakan Live API Google Apps Script
+     */
+    function isLiveApiActive() {
+      return IS_VERCEL_API && !appState.useLocalFallback;
+    }
+
+    /**
+     * Perbarui tampilan indikator status koneksi (Live Google Sheets / Mode Simulasi)
+     */
+    function updateConnectionBadge() {
+      const ping = document.getElementById('dbStatusPing');
+      const dot = document.getElementById('dbStatusDot');
+      const label = document.getElementById('dbModeLabel');
+      const badge = document.getElementById('dbModeBadge');
+      if (!ping || !dot || !label || !badge) return;
+
+      if (IS_GAS || isLiveApiActive()) {
+        ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        label.className = 'text-emerald-200 hidden sm:inline';
+        label.textContent = 'Live Sheets';
+        badge.title = 'Terhubung ke Google Sheets (Klik untuk beralih ke Mode Simulasi)';
+      } else {
+        ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+        label.className = 'text-amber-200 hidden sm:inline';
+        label.textContent = 'Mode Demo';
+        badge.title = 'Menggunakan Data Simulasi Lokal (Klik untuk mencoba hubungkan ulang ke Live Google Sheets)';
+      }
+    }
+
+    /**
+     * Tombol untuk beralih manual antara Live Google Sheets dan Mode Demo Lokal
+     */
+    async function toggleConnectionMode() {
+      if (IS_GAS) {
+        showToast('Aplikasi berjalan langsung di dalam Google Apps Script.', 'info');
+        return;
+      }
+      if (!IS_VERCEL_API) {
+        showToast('GAS_API_URL kosong. Menggunakan Mode Simulasi Lokal.', 'info');
+        return;
+      }
+
+      if (appState.useLocalFallback) {
+        appState.useLocalFallback = false;
+        updateConnectionBadge();
+        await refreshAll(true, false, false);
+      } else {
+        appState.useLocalFallback = true;
+        updateConnectionBadge();
+        await refreshAll(false, false, false);
+        showToast('Beralih ke Mode Simulasi Lokal (Data demo siap diuji).', 'info');
+      }
+    }
+
+    /**
+     * Helper API untuk komunikasi Vercel/GitHub <-> Google Apps Script (Anti-CORS & Anti-Multi-Akun + Timeout)
      */
     async function callGasApi(action, payload = {}, method = 'POST') {
       const baseUrl = GAS_API_URL.trim();
       if (!baseUrl) {
         throw new Error('GAS_API_URL belum diisi.');
       }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
 
       let response;
       try {
@@ -1113,7 +1320,8 @@
             mode: 'cors',
             credentials: 'omit',
             redirect: 'follow',
-            cache: 'no-store'
+            cache: 'no-store',
+            signal: controller.signal
           });
         } else {
           response = await fetch(baseUrl, {
@@ -1122,16 +1330,17 @@
             credentials: 'omit',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action, payload }),
-            redirect: 'follow'
+            redirect: 'follow',
+            signal: controller.signal
           });
         }
       } catch (networkErr) {
+        clearTimeout(timeoutId);
         throw new Error(
-          'Tidak dapat menjangkau Google Apps Script (CORS / Jaringan). ' +
-          'Pastikan: (1) Code.gs sudah di-Deploy ulang sebagai New Version dengan Who has access = Anyone, ' +
-          '(2) sw.js versi terbaru sudah diupload, (3) URL GAS_API_URL benar.'
+          'Tidak dapat menjangkau Google Apps Script (CORS / Jaringan / Timeout).'
         );
       }
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new Error(`Server error (HTTP ${response.status}) saat menghubungi Google Sheets.`);
@@ -1140,8 +1349,7 @@
       const text = await response.text();
       if (!text || text.trim().startsWith('<')) {
         throw new Error(
-          'Google Apps Script mengirim halaman HTML (bukan JSON). ' +
-          'Biasanya terjadi karena akses Web App belum "Anyone" (minta login Google) atau Code.gs belum di-Deploy versi terbaru.'
+          'Google Apps Script mengirim halaman HTML (bukan JSON). Pastikan akses Web App = Anyone.'
         );
       }
 
@@ -1160,7 +1368,7 @@
 
     /**
      * =========================================================================
-     * DATA AWAL SIMULASI (Fallback jika GAS_API_URL dikosongkan)
+     * DATA AWAL SIMULASI (Fallback otomatis jika preview offline/CORS terbatas)
      * =========================================================================
      */
     function createDefaultDemoDb() {
@@ -1265,7 +1473,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getInitialData();
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getInitialData', {}, 'GET');
+        if (isLiveApiActive()) return callGasApi('getInitialData', {}, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1312,7 +1520,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getLineData(lineName);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getLineData', { lineName }, 'GET');
+        if (isLiveApiActive()) return callGasApi('getLineData', { lineName }, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1348,7 +1556,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).lookupEmployeeById(cleanId, currentLine);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('lookupEmployeeById', { noId: cleanId, currentLine }, 'GET');
+        if (isLiveApiActive()) return callGasApi('lookupEmployeeById', { noId: cleanId, currentLine }, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(() => {
@@ -1374,7 +1582,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveLineCheck(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('saveLineCheck', payload, 'POST');
+        if (isLiveApiActive()) return callGasApi('saveLineCheck', payload, 'POST');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1460,7 +1668,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).approveByApm(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('approveByApm', payload, 'POST');
+        if (isLiveApiActive()) return callGasApi('approveByApm', payload, 'POST');
 
         return new Promise((resolve, reject) => {
           setTimeout(async () => {
@@ -1497,7 +1705,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getHrReportData();
           });
         }
-        if (IS_VERCEL_API) return callGasApi('getHrReportData', {}, 'GET');
+        if (isLiveApiActive()) return callGasApi('getHrReportData', {}, 'GET');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1537,7 +1745,7 @@
             google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).importMasterData(payload);
           });
         }
-        if (IS_VERCEL_API) return callGasApi('importMasterData', payload, 'POST');
+        if (isLiveApiActive()) return callGasApi('importMasterData', payload, 'POST');
 
         return new Promise((resolve) => {
           setTimeout(async () => {
@@ -1584,6 +1792,52 @@
               hrData
             });
           }, 260);
+        });
+      },
+
+      reopenLine: function (payload) {
+        if (IS_GAS) {
+          return new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).reopenLine(payload);
+          });
+        }
+        if (isLiveApiActive()) return callGasApi('reopenLine', payload, 'POST');
+
+        return new Promise((resolve) => {
+          setTimeout(async () => {
+            const db = readDemoDb();
+            const existing = db.approvals[payload.line] || {
+              effectiveDate: db.effectiveDate,
+              line: payload.line,
+              spvName: ''
+            };
+            db.approvals[payload.line] = {
+              effectiveDate: db.effectiveDate,
+              line: payload.line,
+              spvName: existing.spvName || '',
+              spvStatus: 'Draft',
+              spvTime: '',
+              apmName: '',
+              apmStatus: 'Pending',
+              apmTime: '',
+              catatanApm: `[Dibuka Ulang ${formatNowLocal()}] ${payload.reason || ''}`.trim()
+            };
+            saveDemoDb(db);
+
+            const [lineData, initialData, hrData] = await Promise.all([
+              ApiService.getLineData(payload.line),
+              ApiService.getInitialData(),
+              ApiService.getHrReportData()
+            ]);
+
+            resolve({
+              success: true,
+              message: `Line ${payload.line} berhasil dibuka kembali! Data sekarang dapat diedit ulang.`,
+              lineData,
+              initialData,
+              hrData
+            });
+          }, 220);
         });
       }
     };
@@ -1810,6 +2064,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function escapeJsStr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
     /**
      * =========================================================================
      * INISIALISASI, PWA FULL SCREEN (VERCEL / ANDROID / IPHONE) & NAVIGASI
@@ -1898,6 +2156,7 @@
 
     window.onload = function () {
       initPwaSupport();
+      updateConnectionBadge();
       refreshAll(false, false, true);
     };
 
@@ -2087,6 +2346,7 @@
 
       listBody.innerHTML = filtered.map(row => {
         const safeLine = escapeHtml(row.line);
+        const jsLine = escapeJsStr(row.line);
         const tambahanCount = row.tambahan || 0;
         let statusPill = '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-800">Belum Dicek</span>';
         if (row.apmStatus === 'Approved') {
@@ -2110,7 +2370,7 @@
             </div>
             <div class="w-24 sm:w-32 text-center shrink-0">${statusPill}</div>
             <div class="w-16 sm:w-24 text-center shrink-0">
-              <button type="button" onclick="openLineFromDashboard('${safeLine}')"
+              <button type="button" onclick="openLineFromDashboard('${jsLine}')"
                 class="w-full py-1.5 px-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] sm:text-xs font-bold transition shadow-xs">
                 Cek →
               </button>
@@ -2137,10 +2397,27 @@
       }
 
       try {
-        const data = await ApiService.getInitialData();
+        let data;
+        let fellBackToDemo = false;
+
+        try {
+          data = await ApiService.getInitialData();
+        } catch (liveErr) {
+          // Jika koneksi ke Google Apps Script gagal/terblokir, fallback otomatis ke Mode Simulasi Lokal
+          if (isLiveApiActive()) {
+            appState.useLocalFallback = true;
+            fellBackToDemo = true;
+            updateConnectionBadge();
+            data = await ApiService.getInitialData();
+          } else {
+            throw liveErr;
+          }
+        }
+
         appState.effectiveDate = data.effectiveDate;
         appState.lines = data.lines;
         appState.summary = data.summary;
+        appState.masterEmployeesCache = null;
 
         document.getElementById('headerEffDate').textContent = data.effectiveDate;
 
@@ -2161,6 +2438,7 @@
           await loadSelectedLine();
         }
 
+        updateConnectionBadge();
         renderDashboard();
         renderApmSummary();
 
@@ -2171,7 +2449,11 @@
           showLoading(false);
         }
 
-        if (showToastMsg) showToast('Database berhasil diperbarui.', 'info');
+        if (fellBackToDemo) {
+          showToast('Live Google Sheets belum terjangkau dari preview — beralih ke Mode Simulasi Lokal.', 'info');
+        } else if (showToastMsg) {
+          showToast(isLiveApiActive() ? 'Terhubung & sinkron dengan Google Sheets!' : 'Database simulasi berhasil diperbarui.', 'success');
+        }
       } catch (err) {
         showLoading(false);
         showToast('Gagal memuat database: ' + (err.message || err), 'error');
@@ -2333,6 +2615,7 @@
           : (isTidak ? 'bg-rose-50/75' : (isSesuai ? 'bg-emerald-50/35' : 'bg-white'));
 
         const safeId = escapeHtml(emp.noId);
+        const jsId = escapeJsStr(emp.noId);
         const remarkMissing = needsRemark && !emp.remark.trim();
 
         const chipsList = isTambahan ? QUICK_EXTRA_REMARKS : QUICK_REMARKS;
@@ -2343,9 +2626,9 @@
         const chipsHtml = (!isLocked && needsRemark)
           ? `<div class="flex flex-wrap gap-1 mt-1.5">
               ${chipsList.map(r => `
-                <button type="button" onclick="applyQuickRemark('${safeId}', '${r}')"
+                <button type="button" onclick="applyQuickRemark('${jsId}', '${escapeJsStr(r)}')"
                   class="text-[11px] px-2 py-0.5 rounded-md ${chipsColor} font-semibold transition">
-                  + ${r}
+                  + ${escapeHtml(r)}
                 </button>
               `).join('')}
             </div>`
@@ -2357,14 +2640,14 @@
                 + Tambahan
               </span>
               ${!isLocked ? `
-                <button type="button" onclick="removeExtraEmployee('${safeId}')"
+                <button type="button" onclick="removeExtraEmployee('${jsId}')"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-300 bg-white text-rose-600 hover:bg-rose-50 transition">
                   ✕
                 </button>
               ` : ''}
             </div>`
           : `<div class="w-[136px] md:w-auto md:col-span-3 flex items-center justify-end md:justify-center gap-1.5 shrink-0">
-              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Sesuai')"
+              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${jsId}', 'Sesuai')"
                 class="flex-1 md:flex-none px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isSesuai
                     ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
@@ -2372,7 +2655,7 @@
                 } ${isLocked ? 'opacity-65 cursor-not-allowed' : ''}">
                 ✓ <span class="md:hidden">Line</span><span class="hidden md:inline">Di Line</span>
               </button>
-              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${safeId}', 'Tidak di Line')"
+              <button type="button" ${isLocked ? 'disabled' : ''} onclick="setEmployeeStatus('${jsId}', 'Tidak di Line')"
                 class="flex-1 md:flex-none px-2 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold border transition whitespace-nowrap ${
                   isTidak
                     ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
@@ -2414,7 +2697,7 @@
                 id="remark_${safeId}"
                 value="${escapeHtml(emp.remark)}"
                 ${(!needsRemark || isLocked) ? 'disabled' : ''}
-                oninput="onRemarkInput('${safeId}', this)"
+                oninput="onRemarkInput('${jsId}', this)"
                 placeholder="${isTambahan ? 'Wajib tulis keterangan tambahan...' : (isTidak ? 'Wajib tulis alasan / pindah line...' : 'Aktif jika dipilih Tidak di Line')}"
                 class="w-full text-sm px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg md:rounded-xl border outline-none transition ${
                   remarkMissing
@@ -2430,12 +2713,25 @@
 
     /**
      * =========================================================================
-     * FITUR TAMBAH KARYAWAN DI LUAR LINE (BY NO ID + REMARK TAMBAHAN)
+     * FITUR TAMBAH KARYAWAN DI LUAR LINE (PENCARIAN NAMA & NO ID + TABEL MASTER)
      * =========================================================================
      */
-    function openAddEmployeeModal() {
+    async function ensureMasterEmployeesCache(forceReload = false) {
+      if (!forceReload && Array.isArray(appState.masterEmployeesCache)) {
+        return appState.masterEmployeesCache;
+      }
+      const hrRes = await ApiService.getHrReportData();
+      appState.hrData = hrRes;
+      appState.masterEmployeesCache = (hrRes && Array.isArray(hrRes.allEmployees))
+        ? hrRes.allEmployees
+        : [];
+      return appState.masterEmployeesCache;
+    }
+
+    async function openAddEmployeeModal() {
       if (!appState.currentLineData) return;
       document.getElementById('addModalLineName').textContent = appState.currentLineData.line;
+      document.getElementById('addSearchQuery').value = '';
       document.getElementById('addNoId').value = '';
       document.getElementById('addNama').value = '';
       document.getElementById('addRemark').value = '';
@@ -2445,7 +2741,9 @@
       const modal = document.getElementById('addEmployeeModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      setTimeout(() => document.getElementById('addNoId').focus(), 80);
+      setTimeout(() => document.getElementById('addSearchQuery').focus(), 80);
+
+      await searchMasterEmployees(false);
     }
 
     function closeAddEmployeeModal() {
@@ -2469,7 +2767,7 @@
         : QUICK_EXTRA_REMARKS;
 
       chipsWrap.innerHTML = list.map(text => `
-        <button type="button" onclick="applyQuickExtraRemark('${escapeHtml(text)}')"
+        <button type="button" onclick="applyQuickExtraRemark('${escapeJsStr(text)}')"
           class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold transition">
           + ${escapeHtml(text)}
         </button>
@@ -2482,69 +2780,147 @@
       input.focus();
     }
 
-    async function lookupExtraEmployee() {
+    async function searchMasterEmployees(forceReload = false) {
       if (!appState.currentLineData) return;
-      const noId = document.getElementById('addNoId').value.trim().toUpperCase();
+      const tbody = document.getElementById('addSearchTableBody');
+      const meta = document.getElementById('addSearchMeta');
+      const btn = document.getElementById('btnLookupId');
+
+      if (forceReload || !appState.masterEmployeesCache) {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Memuat...';
+        }
+        if (meta) meta.textContent = 'Mengambil data master karyawan...';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="4" class="py-5 px-3 text-center text-slate-400">Memuat tabel master karyawan...</td></tr>';
+        }
+        try {
+          await ensureMasterEmployeesCache(forceReload);
+        } catch (err) {
+          if (meta) meta.textContent = 'Gagal memuat master. Anda tetap dapat mengisi NO ID & Nama secara manual.';
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-rose-500">Gagal mengambil data master.</td></tr>';
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Cari';
+          }
+          return;
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Cari';
+          }
+        }
+      }
+
+      renderAddSearchResults();
+    }
+
+    function onAddSearchInput() {
+      if (!Array.isArray(appState.masterEmployeesCache)) {
+        searchMasterEmployees(false);
+        return;
+      }
+      renderAddSearchResults();
+    }
+
+    function renderAddSearchResults() {
+      if (!appState.currentLineData) return;
+      const tbody = document.getElementById('addSearchTableBody');
+      const meta = document.getElementById('addSearchMeta');
+      if (!tbody || !meta) return;
+
+      const allMaster = appState.masterEmployeesCache || [];
+      const q = (document.getElementById('addSearchQuery').value || '').trim().toLowerCase();
+      const currentLine = appState.currentLineData.line;
+      const currentIds = new Set(appState.currentLineData.employees.map(e => e.noId.toUpperCase()));
+      const selectedNoId = (document.getElementById('addNoId').value || '').trim().toUpperCase();
+
+      // Deduplikasi berdasarkan NO ID + Line agar tabel rapi
+      const uniqueMap = new Map();
+      allMaster.forEach(emp => {
+        const key = `${emp.noId.toUpperCase()}__${emp.line}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, emp);
+      });
+      const uniqueList = Array.from(uniqueMap.values());
+
+      const matched = uniqueList.filter(emp => {
+        if (!q) return true;
+        return emp.noId.toLowerCase().includes(q) ||
+          emp.nama.toLowerCase().includes(q) ||
+          emp.line.toLowerCase().includes(q);
+      });
+
+      const MAX_SHOW = 50;
+      const shown = matched.slice(0, MAX_SHOW);
+
+      meta.textContent = q
+        ? `Ditemukan ${matched.length} karyawan untuk "${document.getElementById('addSearchQuery').value.trim()}"${matched.length > MAX_SHOW ? ` (menampilkan ${MAX_SHOW} teratas)` : ''}`
+        : `Total ${uniqueList.length} karyawan master — ketik Nama / NO ID untuk menyaring`;
+
+      if (shown.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-5 px-3 text-center text-slate-400">
+              Tidak ditemukan di master. Anda dapat langsung mengetik <b>NO ID</b> dan <b>Nama Lengkap</b> secara manual di bawah.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = shown.map(emp => {
+        const idUpper = emp.noId.toUpperCase();
+        const alreadyInLine = currentIds.has(idUpper) || emp.line === currentLine;
+        const isSelected = (!alreadyInLine && selectedNoId === idUpper);
+        const jsId = escapeJsStr(idUpper);
+        const jsNama = escapeJsStr(emp.nama);
+        const jsLine = escapeJsStr(emp.line);
+
+        return `
+          <tr class="${isSelected ? 'bg-indigo-50' : 'hover:bg-slate-50'} transition ${alreadyInLine ? 'opacity-65' : 'cursor-pointer'}"
+            ${alreadyInLine ? '' : `onclick="selectExtraEmployeeFromTable('${jsId}', '${jsNama}', '${jsLine}')"`}>
+            <td class="py-2 px-2.5 font-bold text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(idUpper)}</td>
+            <td class="py-2 px-2.5 font-semibold text-slate-900">${escapeHtml(emp.nama)}</td>
+            <td class="py-2 px-2.5 font-semibold text-navy-900 whitespace-nowrap">${escapeHtml(emp.line)}</td>
+            <td class="py-2 px-2.5 text-center whitespace-nowrap">
+              ${alreadyInLine
+                ? '<span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Sudah di Line</span>'
+                : `<button type="button" onclick="event.stopPropagation(); selectExtraEmployeeFromTable('${jsId}', '${jsNama}', '${jsLine}')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isSelected ? 'bg-emerald-600 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                    ${isSelected ? '✓ Dipilih' : 'Pilih'}
+                  </button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectExtraEmployeeFromTable(noId, nama, originLine) {
+      if (!appState.currentLineData) return;
       const box = document.getElementById('lookupStatusBox');
+      const noIdInput = document.getElementById('addNoId');
       const namaInput = document.getElementById('addNama');
       const remarkInput = document.getElementById('addRemark');
-      const submitBtn = document.getElementById('btnConfirmAddEmp');
 
-      if (!noId) {
-        showToast('Ketik NO ID terlebih dahulu untuk mencari.', 'error');
-        document.getElementById('addNoId').focus();
-        return;
+      noIdInput.value = noId;
+      namaInput.value = nama;
+
+      box.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+      box.textContent = `✓ Terpilih: ${noId} — ${nama} (Line Asal: ${originLine}). Silakan periksa/sesuaikan Remark tambahan.`;
+      box.classList.remove('hidden');
+
+      document.getElementById('btnConfirmAddEmp').disabled = false;
+      document.getElementById('btnConfirmAddEmp').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      if (!remarkInput.value.trim() || remarkInput.value.startsWith('Perbantuan dari ')) {
+        remarkInput.value = `Perbantuan dari ${originLine}`;
       }
-
-      document.getElementById('addNoId').value = noId;
-
-      const existsLocally = appState.currentLineData.employees.find(e => e.noId.toUpperCase() === noId);
-      if (existsLocally) {
-        box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800';
-        box.textContent = `⚠ NO ID ${noId} (${existsLocally.nama}) sudah terdaftar di Line ${appState.currentLineData.line}.`;
-        box.classList.remove('hidden');
-        namaInput.value = existsLocally.nama;
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        return;
-      }
-
-      const btn = document.getElementById('btnLookupId');
-      btn.disabled = true;
-      btn.textContent = 'Mencari...';
-
-      try {
-        const res = await ApiService.lookupEmployeeById(noId, appState.currentLineData.line);
-        if (res.alreadyInLine) {
-          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800';
-          box.textContent = `⚠ NO ID ${noId} (${res.employee.nama}) sudah ada di Line ${appState.currentLineData.line}.`;
-          box.classList.remove('hidden');
-          namaInput.value = res.employee.nama;
-          submitBtn.disabled = true;
-          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        } else if (res.found && res.employee) {
-          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
-          box.textContent = `✓ Ditemukan dari Line ${res.employee.line} — Nama diisi otomatis! Silakan sesuaikan Remark tambahan.`;
-          box.classList.remove('hidden');
-          namaInput.value = res.employee.nama;
-          if (!remarkInput.value.trim()) {
-            remarkInput.value = `Perbantuan dari ${res.employee.line}`;
-          }
-          renderAddQuickChips(res.employee.line);
-          remarkInput.focus();
-        } else {
-          box.className = 'mt-2 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-800';
-          box.textContent = `ℹ NO ID ${noId} belum ada di data master. Silakan ketik Nama Lengkap & Remark tambahan secara manual.`;
-          box.classList.remove('hidden');
-          renderAddQuickChips('');
-          namaInput.focus();
-        }
-      } catch (err) {
-        showToast('Gagal mencari NO ID: ' + (err.message || err), 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Cari ID';
-      }
+      renderAddQuickChips(originLine);
+      renderAddSearchResults();
+      remarkInput.focus();
     }
 
     function confirmAddExtraEmployee() {
@@ -2758,6 +3134,108 @@
 
     /**
      * =========================================================================
+     * FITUR BUKA KUNCI / EDIT ULANG LINE YANG SUDAH FINAL APPROVED (APM)
+     * =========================================================================
+     */
+    function openReopenLineModal(lineName) {
+      if (!lineName) {
+        showToast('Pilih Line terlebih dahulu.', 'error');
+        return;
+      }
+      appState.reopenTargetLine = lineName;
+      document.getElementById('reopenModalLineName').textContent = lineName;
+      document.getElementById('reopenReasonInput').value = '';
+      document.getElementById('reopenPasswordInput').value = '';
+      document.getElementById('reopenPasswordError').classList.add('hidden');
+
+      const pwdWrap = document.getElementById('reopenPwdFieldWrap');
+      const unlockedBadge = document.getElementById('reopenHrUnlockedBadge');
+      if (appState.hrUnlocked) {
+        pwdWrap.classList.add('hidden');
+        unlockedBadge.classList.remove('hidden');
+      } else {
+        pwdWrap.classList.remove('hidden');
+        unlockedBadge.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('reopenLineModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('reopenReasonInput').focus(), 80);
+    }
+
+    function closeReopenLineModal() {
+      appState.reopenTargetLine = '';
+      const modal = document.getElementById('reopenLineModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmReopenLine() {
+      const line = appState.reopenTargetLine;
+      if (!line) return;
+
+      const reasonInput = document.getElementById('reopenReasonInput');
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        showToast('Harap isi Alasan Revisi / Edit Ulang terlebih dahulu.', 'error');
+        reasonInput.focus();
+        return;
+      }
+
+      if (!appState.hrUnlocked) {
+        const pwdInput = document.getElementById('reopenPasswordInput');
+        if (pwdInput.value.trim() !== HR_PASSWORD) {
+          document.getElementById('reopenPasswordError').classList.remove('hidden');
+          pwdInput.select();
+          pwdInput.focus();
+          return;
+        }
+      }
+
+      showLoading(true, `Membuka kunci Line ${line}...`);
+      try {
+        const res = await ApiService.reopenLine({ line, reason });
+        closeReopenLineModal();
+
+        if (res.initialData) {
+          appState.summary = res.initialData.summary;
+        }
+        if (res.hrData) {
+          appState.hrData = res.hrData;
+          appState.masterEmployeesCache = res.hrData.allEmployees || [];
+        }
+
+        if (appState.currentLineData && appState.currentLineData.line === line && res.lineData) {
+          appState.currentLineData = res.lineData;
+          updateStatusBadges(res.lineData.approval);
+          renderEmployeeList();
+        }
+
+        if (appState.apmReviewData && appState.apmReviewData.line === line) {
+          appState.apmReviewData = null;
+          document.getElementById('apmDetailCard').classList.add('hidden');
+        }
+
+        renderDashboard();
+        renderApmSummary();
+        if (appState.hrData) renderHrReport();
+
+        showToast(res.message || `Line ${line} berhasil dibuka kembali untuk diedit ulang!`, 'success');
+      } catch (err) {
+        const msg = err.message || String(err);
+        if (msg.includes('Action tidak dikenal')) {
+          showToast('Backend Code.gs belum memiliki action "reopenLine". Tambahkan fungsi reopenLine di Code.gs atau kosongkan baris Line terkait di sheet Log_Approval.', 'error');
+        } else {
+          showToast('Gagal membuka kunci Line: ' + msg, 'error');
+        }
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    /**
+     * =========================================================================
      * LOGIKA TAB 2: DASHBOARD & APPROVAL APM
      * =========================================================================
      */
@@ -2789,6 +3267,7 @@
 
       container.innerHTML = filtered.map(row => {
         const safeLine = escapeHtml(row.line);
+        const jsLine = escapeJsStr(row.line);
         const canReview = (row.spvStatus === 'Approved');
         const isApmDone = (row.apmStatus === 'Approved');
         const tambahanCount = row.tambahan || 0;
@@ -2815,7 +3294,6 @@
 
         return `
           <div class="${rowBg} hover:bg-slate-50 transition px-2.5 py-2.5 md:px-4 md:py-3 flex md:grid md:grid-cols-12 items-center gap-2">
-            <!-- Mobile & Desktop: Nama Line + Ringkasan HC (di Mobile) -->
             <div class="flex-1 min-w-0 md:col-span-2">
               <div class="font-extrabold text-[13px] md:text-sm text-navy-900 truncate">${safeLine}</div>
               <div class="md:hidden flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10.5px] font-bold tabular-nums">
@@ -2826,25 +3304,21 @@
               </div>
             </div>
 
-            <!-- Kolom Angka Khusus Desktop -->
             <div class="hidden md:block md:col-span-1 text-center font-bold text-slate-800 tabular-nums">${row.totalHc}</div>
             <div class="hidden md:block md:col-span-1 text-center font-bold text-emerald-700 tabular-nums">${row.sesuai}</div>
             <div class="hidden md:block md:col-span-1 text-center font-bold tabular-nums ${row.tidakDiLine > 0 ? 'text-rose-600' : 'text-slate-400'}">${row.tidakDiLine}</div>
             <div class="hidden md:block md:col-span-1 text-center font-bold tabular-nums ${tambahanCount > 0 ? 'text-indigo-600' : 'text-slate-400'}">${tambahanCount > 0 ? '+' + tambahanCount : '0'}</div>
 
-            <!-- Status Spv & APM Ringkas Khusus Mobile -->
             <div class="w-[96px] md:hidden flex flex-col items-center gap-1 shrink-0 text-center">
               ${spvMobile}
               ${apmMobile}
             </div>
 
-            <!-- Status Spv & APM Khusus Desktop -->
             <div class="hidden md:block md:col-span-2 min-w-0">${spvDesktop}</div>
             <div class="hidden md:block md:col-span-2 min-w-0">${apmDesktop}</div>
 
-            <!-- Tombol Aksi -->
             <div class="w-[68px] md:w-auto md:col-span-2 text-center shrink-0">
-              <button type="button" onclick="openApmReview('${safeLine}')" ${!canReview ? 'disabled' : ''}
+              <button type="button" onclick="openApmReview('${jsLine}')" ${!canReview ? 'disabled' : ''}
                 class="w-full md:w-auto px-2 md:px-3.5 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition whitespace-nowrap ${
                   canReview
                     ? (isApmDone ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs' : 'bg-navy-900 hover:bg-navy-800 text-white shadow-xs')
@@ -2910,8 +3384,18 @@
         const doneBanner = document.getElementById('apmAlreadyApproved');
         doneBanner.classList.toggle('hidden', !isDone);
         if (isDone) {
-          doneBanner.innerHTML = `✓ <b>Final Approved oleh APM:</b> ${escapeHtml(res.approval.apmName)} pada ${escapeHtml(res.approval.apmTime)}` +
-            (res.approval.catatanApm ? `<div class="mt-1 text-xs text-emerald-800">Catatan: "${escapeHtml(res.approval.catatanApm)}"</div>` : '');
+          doneBanner.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                ✓ <b>Final Approved oleh APM:</b> ${escapeHtml(res.approval.apmName)} pada ${escapeHtml(res.approval.apmTime)}
+                ${res.approval.catatanApm ? `<div class="mt-1 text-xs text-emerald-800">Catatan: "${escapeHtml(res.approval.catatanApm)}"</div>` : ''}
+              </div>
+              <button type="button" onclick="openReopenLineModal('${escapeJsStr(res.line)}')"
+                class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0 self-start sm:self-center">
+                🔓 Buka Kunci / Edit Ulang
+              </button>
+            </div>
+          `;
         } else {
           document.getElementById('inputApmName').value = '';
           document.getElementById('inputApmNote').value = '';
@@ -3294,6 +3778,9 @@
       try {
         const res = await ApiService.getHrReportData();
         appState.hrData = res;
+        appState.masterEmployeesCache = (res && Array.isArray(res.allEmployees))
+          ? res.allEmployees
+          : [];
         renderHrReport();
         if (showNotice) showToast('Data Report HR berhasil diperbarui.', 'info');
       } catch (err) {
@@ -3303,17 +3790,69 @@
       }
     }
 
+    function setHrFilterType(filterType) {
+      appState.hrFilterType = filterType;
+      updateHrCategoryPillStyles();
+      renderHrExceptionTable();
+    }
+
+    function updateHrCategoryPillStyles() {
+      const container = document.getElementById('hrCategoryPills');
+      if (!container) return;
+
+      const styles = {
+        'ALL': {
+          active: 'bg-navy-900 text-white shadow-xs border border-navy-900',
+          inactive: 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
+        },
+        'Sesuai': {
+          active: 'bg-emerald-600 text-white shadow-xs border border-emerald-600',
+          inactive: 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+        },
+        'Tidak di Line': {
+          active: 'bg-rose-600 text-white shadow-xs border border-rose-600',
+          inactive: 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
+        },
+        'Tambahan': {
+          active: 'bg-indigo-600 text-white shadow-xs border border-indigo-600',
+          inactive: 'bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
+        },
+        'EXCEPTION': {
+          active: 'bg-amber-600 text-white shadow-xs border border-amber-600',
+          inactive: 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+        },
+        'BELUM': {
+          active: 'bg-slate-700 text-white shadow-xs border border-slate-700',
+          inactive: 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
+        }
+      };
+
+      container.querySelectorAll('button[data-hr-filter]').forEach(btn => {
+        const key = btn.getAttribute('data-hr-filter');
+        const cfg = styles[key] || styles.ALL;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          appState.hrFilterType === key ? cfg.active : cfg.inactive
+        }`;
+      });
+    }
+
     function renderHrReport() {
       const hr = appState.hrData;
       if (!hr) return;
 
-      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, approvedLines = 0;
+      let totalHc = 0, sesuai = 0, tidak = 0, tambahan = 0, belum = 0, approvedLines = 0;
+      const finalApprovedList = [];
+
       hr.summary.forEach(s => {
         totalHc += s.totalHc;
         sesuai += s.sesuai;
         tidak += s.tidakDiLine;
         tambahan += (s.tambahan || 0);
-        if (s.apmStatus === 'Approved') approvedLines++;
+        belum += s.belumDicek;
+        if (s.apmStatus === 'Approved') {
+          approvedLines++;
+          finalApprovedList.push(s);
+        }
       });
 
       document.getElementById('hrKpiTotal').textContent = totalHc;
@@ -3321,6 +3860,38 @@
       document.getElementById('hrKpiTidak').textContent = tidak;
       document.getElementById('hrKpiTambahan').textContent = tambahan;
       document.getElementById('hrKpiApproved').textContent = `${approvedLines} / ${hr.summary.length}`;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('hrCountAll', hr.allEmployees.length);
+      setTxt('hrCountSesuai', sesuai);
+      setTxt('hrCountTidak', tidak);
+      setTxt('hrCountTambahan', tambahan);
+      setTxt('hrCountException', hr.exceptions.length);
+      setTxt('hrCountBelum', belum);
+
+      // Panel Buka Kunci Line yang sudah Final Approved
+      const appPanel = document.getElementById('hrApprovedLinesPanel');
+      const appList = document.getElementById('hrApprovedLinesList');
+      if (appPanel && appList) {
+        if (finalApprovedList.length > 0) {
+          appPanel.classList.remove('hidden');
+          appList.innerHTML = finalApprovedList.map(s => `
+            <div class="inline-flex items-center gap-2 bg-white border border-blue-200 rounded-xl px-3 py-1.5 text-xs shadow-xs">
+              <span class="font-extrabold text-navy-900">${escapeHtml(s.line)}</span>
+              <span class="text-slate-500">APM: ${escapeHtml(s.apmName || '-')}</span>
+              <button type="button" onclick="openReopenLineModal('${escapeJsStr(s.line)}')"
+                class="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold transition">
+                🔓 Buka Kunci
+              </button>
+            </div>
+          `).join('');
+        } else {
+          appPanel.classList.add('hidden');
+        }
+      }
 
       const lineSelect = document.getElementById('hrFilterLine');
       const currentVal = lineSelect.value;
@@ -3335,6 +3906,7 @@
         lineSelect.value = currentVal;
       }
 
+      updateHrCategoryPillStyles();
       renderHrExceptionTable();
     }
 
@@ -3344,19 +3916,38 @@
       if (!hr || !tbody) return;
 
       const filterLine = document.getElementById('hrFilterLine').value;
-      const filterType = document.getElementById('hrFilterType').value;
+      const filterType = appState.hrFilterType || 'ALL';
+      const searchEl = document.getElementById('hrSearchInput');
+      const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
 
-      const rows = hr.exceptions.filter(e => {
+      const sourceRows = (filterType === 'EXCEPTION') ? hr.exceptions : hr.allEmployees;
+
+      const rows = sourceRows.filter(e => {
         if (filterLine !== 'ALL' && e.line !== filterLine) return false;
-        if (filterType !== 'ALL' && e.status !== filterType) return false;
+        if (filterType === 'Sesuai' && e.status !== 'Sesuai') return false;
+        if (filterType === 'Tidak di Line' && e.status !== 'Tidak di Line') return false;
+        if (filterType === 'Tambahan' && e.status !== 'Tambahan') return false;
+        if (filterType === 'BELUM' && e.status) return false;
+        if (q) {
+          const match = e.noId.toLowerCase().includes(q) ||
+            e.nama.toLowerCase().includes(q) ||
+            e.line.toLowerCase().includes(q) ||
+            (e.remark || '').toLowerCase().includes(q);
+          if (!match) return false;
+        }
         return true;
       });
+
+      const infoEl = document.getElementById('hrTableShowingInfo');
+      if (infoEl) {
+        infoEl.textContent = `Menampilkan ${rows.length} dari ${hr.allEmployees.length} data karyawan`;
+      }
 
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="6" class="py-8 px-4 text-center text-slate-400">
-              Belum ada data Exception (Tidak di Line / Tambahan) untuk filter ini.
+              Tidak ada data karyawan yang sesuai dengan filter / pencarian ini.
             </td>
           </tr>
         `;
@@ -3364,10 +3955,24 @@
       }
 
       tbody.innerHTML = rows.map(e => {
+        const isSesuai = (e.status === 'Sesuai');
+        const isTidak = (e.status === 'Tidak di Line');
         const isExtra = (e.status === 'Tambahan');
-        const badge = isExtra
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">Tambahan</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Tidak di Line</span>';
+
+        let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Belum Dicek</span>';
+        let remarkCls = 'text-slate-400';
+
+        if (isSesuai) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">✓ Sesuai Line</span>';
+          remarkCls = 'text-slate-400';
+        } else if (isExtra) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">+ Tambahan</span>';
+          remarkCls = 'font-medium text-indigo-800';
+        } else if (isTidak) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">✕ Tidak di Line</span>';
+          remarkCls = 'font-medium text-rose-700';
+        }
+
         const approvalBadge = e.apmStatus === 'Approved'
           ? '<span class="text-emerald-700 font-bold">✓ Final (APM)</span>'
           : (e.spvStatus === 'Approved'
@@ -3375,13 +3980,13 @@
             : '<span class="text-slate-400">Draft / Pending</span>');
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-3 font-bold text-navy-900 whitespace-nowrap">${escapeHtml(e.line)}</td>
-            <td class="py-3 px-3 font-semibold text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(e.noId)}</td>
-            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(e.nama)}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">${badge}</td>
-            <td class="py-3 px-3 font-medium ${isExtra ? 'text-indigo-800' : 'text-rose-700'}">${escapeHtml(e.remark)}</td>
-            <td class="py-3 px-3 text-xs whitespace-nowrap">${approvalBadge}</td>
+          <tr class="hover:bg-slate-50 ${isSesuai ? 'bg-emerald-50/20' : (isTidak ? 'bg-rose-50/25' : (isExtra ? 'bg-indigo-50/25' : ''))}">
+            <td class="py-2.5 px-3 font-bold text-navy-900 whitespace-nowrap">${escapeHtml(e.line)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(e.noId)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(e.nama)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${badge}</td>
+            <td class="py-2.5 px-3 ${remarkCls}">${e.remark ? escapeHtml(e.remark) : '-'}</td>
+            <td class="py-2.5 px-3 text-xs whitespace-nowrap">${approvalBadge}</td>
           </tr>
         `;
       }).join('');
@@ -3528,6 +4133,28 @@
           theme: 'grid',
           styles: { fontSize: 8, cellPadding: 2 },
           headStyles: { fillColor: [15, 37, 55], textColor: [255, 255, 255] }
+        });
+
+        const sesuaiList = hr.allEmployees.filter(e => e.status === 'Sesuai');
+        let nextY2 = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 120) + 10;
+        if (nextY2 > 180) {
+          doc.addPage();
+          nextY2 = 20;
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(4, 120, 87);
+        doc.text(`3. Daftar Karyawan Sesuai Line (Di Line) — Total: ${sesuaiList.length}`, 14, nextY2);
+
+        doc.autoTable({
+          startY: nextY2 + 3,
+          head: [['LINE', 'NO ID', 'NAMA KARYAWAN', 'STATUS', 'CHECKED BY', 'STATUS APM']],
+          body: sesuaiList.length > 0
+            ? sesuaiList.map(e => [e.line, e.noId, e.nama, 'Sesuai Line', e.checkedBy || '-', e.apmStatus])
+            : [['-', '-', 'Belum ada data karyawan yang berstatus Sesuai Line.', '-', '-', '-']],
+          theme: 'grid',
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [4, 120, 87], textColor: [255, 255, 255] }
         });
 
         const safeDate = String(hr.effectiveDate || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -3871,7 +4498,7 @@
           try {
             let finalRes = null;
 
-            if (IS_VERCEL_API && allRows.length > CHUNK_SIZE) {
+            if (isLiveApiActive() && allRows.length > CHUNK_SIZE) {
               const totalChunks = Math.ceil(allRows.length / CHUNK_SIZE);
               showLoading(true, 'Membuat Database...', {
                 showProgress: true,
@@ -3907,6 +4534,7 @@
             appState.lines = finalRes.initialData.lines;
             appState.summary = finalRes.initialData.summary;
             appState.hrData = finalRes.hrData;
+            appState.masterEmployeesCache = null;
 
             document.getElementById('headerEffDate').textContent = appState.effectiveDate;
             const selector = document.getElementById('lineSelector');
