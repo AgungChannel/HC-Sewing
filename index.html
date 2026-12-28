@@ -1224,6 +1224,7 @@
       hrFilterType: 'ALL',
       masterEmployeesCache: null,
       reopenTargetLine: '',
+      tempUnlockedLines: {},
       pendingImportRows: [],
       lastPreviewSource: 'SPV',
       deferredInstallPrompt: null,
@@ -1234,10 +1235,19 @@
     let memoryDbFallback = null;
 
     /**
-     * Cek apakah saat ini menggunakan Live API Google Apps Script
+     * Cek apakah API live Google Apps Script sedang aktif (bukan mode simulasi lokal)
      */
     function isLiveApiActive() {
       return IS_VERCEL_API && !appState.useLocalFallback;
+    }
+
+    /**
+     * Cek apakah Line sedang terkunci (Final Approved APM & belum dibuka ulang sementara)
+     */
+    function isLineLocked(approval) {
+      if (!approval) return false;
+      if (approval.line && appState.tempUnlockedLines[approval.line]) return false;
+      return approval.apmStatus === 'Approved';
     }
 
     /**
@@ -2527,7 +2537,7 @@
     function updateStatusBadges(approval) {
       const badgeSpv = document.getElementById('badgeSpv');
       const badgeApm = document.getElementById('badgeApm');
-      const isLocked = (approval.apmStatus === 'Approved');
+      const isLocked = isLineLocked(approval);
 
       if (approval.spvStatus === 'Approved') {
         badgeSpv.innerHTML = `<span class="text-emerald-700">✓ Approved (${escapeHtml(approval.spvName)})</span>`;
@@ -2539,6 +2549,8 @@
 
       if (isLocked) {
         badgeApm.innerHTML = `<span class="text-blue-700">✓ Approved (${escapeHtml(approval.apmName)})</span>`;
+      } else if (approval.line && appState.tempUnlockedLines[approval.line]) {
+        badgeApm.innerHTML = `<span class="text-amber-600">🔓 Dibuka untuk Revisi</span>`;
       } else {
         badgeApm.innerHTML = `<span class="text-slate-500">Menunggu</span>`;
       }
@@ -2584,7 +2596,7 @@
       const container = document.getElementById('employeeListContainer');
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
       const filter = document.getElementById('filterStatus').value;
-      const isLocked = (appState.currentLineData.approval.apmStatus === 'Approved');
+      const isLocked = isLineLocked(appState.currentLineData.approval);
 
       const filtered = appState.currentLineData.employees.filter(emp => {
         const matchQuery = emp.noId.toLowerCase().includes(query) || emp.nama.toLowerCase().includes(query);
@@ -3105,6 +3117,7 @@
         line: data.line,
         spvName: spvName,
         action: action,
+        resetApm: Boolean(appState.tempUnlockedLines[data.line]),
         items: data.employees.map(e => ({
           no: e.no,
           noId: e.noId,
@@ -3117,6 +3130,9 @@
       showLoading(true, action === 'APPROVE_SPV' ? 'Memproses Approval Line Spv...' : 'Menyimpan draft...');
       try {
         const res = await ApiService.saveLineCheck(payload);
+        if (action === 'APPROVE_SPV') {
+          delete appState.tempUnlockedLines[data.line];
+        }
         appState.currentLineData = res.lineData;
         appState.summary = res.initialData.summary;
 
@@ -3196,6 +3212,7 @@
       showLoading(true, `Membuka kunci Line ${line}...`);
       try {
         const res = await ApiService.reopenLine({ line, reason });
+        delete appState.tempUnlockedLines[line];
         closeReopenLineModal();
 
         if (res.initialData) {
@@ -3225,7 +3242,11 @@
       } catch (err) {
         const msg = err.message || String(err);
         if (msg.includes('Action tidak dikenal')) {
-          showToast('Backend Code.gs belum memiliki action "reopenLine". Tambahkan fungsi reopenLine di Code.gs atau kosongkan baris Line terkait di sheet Log_Approval.', 'error');
+          // Fallback sementara: tetap buka kunci di halaman Cek Line agar bisa langsung diedit & disimpan ke Master_HC
+          appState.tempUnlockedLines[line] = { reason, time: formatNowLocal() };
+          closeReopenLineModal();
+          await openLineFromDashboard(line);
+          showToast('Line dibuka untuk revisi langsung! Agar status APM di Google Sheets ikut ter-reset, update & Deploy ulang Code.gs versi terbaru.', 'info');
         } else {
           showToast('Gagal membuka kunci Line: ' + msg, 'error');
         }
