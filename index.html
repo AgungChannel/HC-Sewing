@@ -16,7 +16,8 @@
 
   <!-- Ikon Aplikasi Hop Lun (Android, iPhone Home Screen & Favicon) -->
   <link id="pwaFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23E09AC2'/%3E%3Cg fill='none' stroke='%23F4E729' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 23 L23 50 M35 21 L36 50 M23 36 L35 35'/%3E%3Cpath d='M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38'/%3E%3Cpath d='M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43'/%3E%3Cpath d='M29 59 L29 75 L39 75'/%3E%3Cpath d='M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57'/%3E%3Cpath d='M63 77 L64 60 L75 76 L76 56'/%3E%3C/g%3E%3C/svg%3E">
-  <link id="pwaAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F2537'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23E09AC2'/%3E%3Cg fill='none' stroke='%23F4E729' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 28 L28 50 M38 27 L39 50 M28 39 L38 38'/%3E%3Cpath d='M54 30 C45 29 43 37 44 43 C45 49 52 51 56 46 C59 42 57 36 52 37 C48 38 47 43 51 44 C53 44 53 41 51 41'/%3E%3Cpath d='M64 27 L63 53 M64 33 C72 32 75 39 69 43 C67 45 64 45 63 45'/%3E%3Cpath d='M33 57 L33 70 L41 70'/%3E%3Cpath d='M45 55 C45 65 48 72 51 71 C54 70 55 63 55 55'/%3E%3Cpath d='M61 72 L62 58 L71 71 L72 55'/%3E%3C/g%3E%3C/svg%3E">
+  <!-- Khusus iPhone/iOS wajib PNG (iOS Safari tidak mendukung SVG pada apple-touch-icon; diisi PNG otomatis saat DOM siap) -->
+  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="180x180" href="">
 
   <!-- Font Inter untuk keterbacaan optimal di desktop & mobile -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,6 +426,49 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL PANDUAN INSTALL PWA (KHUSUS IPHONE / IOS & BROWSER) ==================== -->
+  <div id="iosInstallModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl shadow-md shrink-0 ring-2 ring-white/25 overflow-hidden bg-[#E09AC2]">
+            <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Hop Lun">
+              <circle cx="50" cy="50" r="50" fill="#E09AC2" />
+              <g fill="none" stroke="#F4E729" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 23 L23 50 M35 21 L36 50 M23 36 L35 35" />
+                <path d="M55 25 C44 24 41 34 42 41 C43 49 52 51 57 45 C61 40 58 32 52 33 C47 34 46 41 51 42 C54 42 54 38 51 38" />
+                <path d="M68 21 L67 54 M68 28 C78 27 81 36 74 41 C71 43 68 43 67 43" />
+                <path d="M29 59 L29 75 L39 75" />
+                <path d="M43 57 C43 69 47 77 51 76 C55 75 56 66 56 57" />
+                <path d="M63 77 L64 60 L75 76 L76 56" />
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 id="installModalTitle" class="font-bold text-sm sm:text-base truncate">Cara Install di iPhone (iOS)</h3>
+            <p id="installModalSubtitle" class="text-[11px] text-slate-300">Munculkan ikon HC Sewing di Layar Utama (Full Screen)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div id="installModalBody" class="p-5 space-y-3.5 text-sm text-slate-700">
+        <!-- Konten panduan disesuaikan otomatis dengan perangkat (Safari iOS / Chrome iOS / In-App WhatsApp / Android) -->
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button type="button" onclick="copyCurrentAppUrl()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+          📋 Salin Link Aplikasi
+        </button>
+        <button type="button" onclick="closeInstallGuideModal()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-navy-900 hover:bg-navy-800 shadow-sm transition">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== HEADER NAVIGASI ==================== -->
   <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 safe-top no-print">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3">
@@ -482,6 +526,33 @@
 
     <!-- ==================== TAB 0: MONITORING HC SEWING (TAMPILAN AWAL) ==================== -->
     <section id="viewDash" class="space-y-3 sm:space-y-4">
+
+      <!-- Banner Panduan Install Khusus iPhone (Hanya tampil di iPhone jika belum diinstal ke Home Screen) -->
+      <div id="iosInstallBanner" class="hidden bg-amber-50 border border-amber-300/90 text-amber-950 rounded-2xl p-3 sm:p-3.5 shadow-xs">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-amber-400/30 text-amber-900 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0-11l-4 4m4-4l4 4" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold leading-tight">Install Aplikasi di iPhone (Full Screen)</div>
+              <p id="iosBannerSubtext" class="text-[11px] text-amber-800 mt-0.5 leading-snug">
+                Ketuk tombol <b>Share (⬆️)</b> lalu pilih <b>Tambahkan ke Layar Utama</b>.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openInstallGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold transition whitespace-nowrap">
+              Lihat Cara
+            </button>
+            <button type="button" onclick="dismissIosInstallBanner()" aria-label="Tutup banner install" class="w-7 h-7 rounded-lg text-amber-800 hover:bg-amber-200/70 flex items-center justify-center text-xs font-bold transition">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Banner Ringkasan Aplikasi & Progres Global -->
       <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white rounded-2xl shadow-md p-4 sm:p-5 space-y-3.5">
@@ -2083,16 +2154,206 @@
      * INISIALISASI, PWA FULL SCREEN (VERCEL / ANDROID / IPHONE) & NAVIGASI
      * =========================================================================
      */
-    async function initPwaSupport() {
+    function getDevicePwaInfo() {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const isInAppBrowser = /FBAN|FBAV|Instagram|Line|WhatsApp|WebView|; wv\)/i.test(ua);
+      const isChromeIos = isIos && /CriOS/i.test(ua);
+      const isFirefoxIos = isIos && /FxiOS/i.test(ua);
+      const isEdgeIos = isIos && /EdgiOS/i.test(ua);
+      const isSafariIos = isIos && /Safari/i.test(ua) && !isChromeIos && !isFirefoxIos && !isEdgeIos && !isInAppBrowser;
+      return {
+        isIos,
+        isAndroid,
+        isStandalone,
+        isInAppBrowser,
+        isChromeIos,
+        isSafariIos
+      };
+    }
+
+    /**
+     * Mengganti link apple-touch-icon dengan PNG 180x180 asli agar dikenali oleh iOS Safari
+     */
+    function applyIosAppleTouchIcon() {
       try {
         const appleIconPng = createHopLunLogoPng(180, true);
-        const appleLink = document.getElementById('pwaAppleIcon');
-        if (appleLink && appleIconPng) appleLink.href = appleIconPng;
+        if (!appleIconPng) return;
+
+        const oldLink = document.getElementById('pwaAppleIcon');
+        if (oldLink) oldLink.remove();
+
+        const newLink = document.createElement('link');
+        newLink.id = 'pwaAppleIcon';
+        newLink.rel = 'apple-touch-icon';
+        newLink.sizes = '180x180';
+        newLink.href = appleIconPng;
+        document.head.appendChild(newLink);
+      } catch (e) {
+        // Abaikan jika canvas tidak tersedia
+      }
+    }
+
+    function openInstallGuideModal() {
+      const info = getDevicePwaInfo();
+      const titleEl = document.getElementById('installModalTitle');
+      const subEl = document.getElementById('installModalSubtitle');
+      const bodyEl = document.getElementById('installModalBody');
+      if (!titleEl || !bodyEl) return;
+
+      const shareIconSvg = `
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-100 text-blue-700 align-middle mx-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+        </span>
+      `;
+
+      if (info.isIos) {
+        titleEl.textContent = 'Cara Install di iPhone (iOS)';
+        subEl.textContent = 'iPhone memerlukan langkah "Tambahkan ke Layar Utama"';
+
+        let browserNotice = '';
+        if (info.isInAppBrowser) {
+          browserNotice = `
+            <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 leading-relaxed">
+              <b>⚠ Terdeteksi dibuka di dalam WhatsApp / Aplikasi lain:</b><br>
+              iPhone tidak bisa menginstal aplikasi dari browser bawaan WhatsApp. Ketuk ikon <b>Safari (Kompas 🧭)</b> di pojok kanan bawah layar, atau klik <b>Salin Link Aplikasi</b> lalu tempel di <b>Safari</b>.
+            </div>
+          `;
+        } else if (info.isChromeIos) {
+          browserNotice = `
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 leading-relaxed">
+              <b>ℹ Anda menggunakan Chrome di iPhone:</b><br>
+              Ketuk ikon <b>Share</b> ${shareIconSvg} di <b>pojok kanan atas</b> (sebelah alamat web), lalu pilih <b>Tambahkan ke Layar Utama</b>. Jika menu tidak muncul, buka link ini di <b>Safari</b>.
+            </div>
+          `;
+        } else if (!info.isSafariIos) {
+          browserNotice = `
+            <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 leading-relaxed">
+              <b>💡 Disarankan menggunakan Safari di iPhone:</b><br>
+              Salin link di bawah dan buka di browser <b>Safari</b> agar aplikasi terpasang sebagai Full-Screen App.
+            </div>
+          `;
+        }
+
+        bodyEl.innerHTML = `
+          ${browserNotice}
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Pastikan halaman ini dibuka di <b>Safari</b> (atau Chrome iOS 16.4+). Ketuk tombol <b>Share</b> ${shareIconSvg} di bagian ${info.isChromeIos ? '<b>kanan atas</b>' : '<b>tengah bawah</b>'} layar iPhone Anda.
+              </p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Geser menu ke bawah lalu ketuk <b>"Tambahkan ke Layar Utama"</b> (<i>Add to Home Screen</i>) berikon <b>[+]</b>.
+              </p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Ketuk <b>"Tambah"</b> (<i>Add</i>) di pojok kanan atas. Ikon <b>HC Sewing</b> akan muncul di Layar Utama iPhone Anda dan berjalan penuh (Full Screen).
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = 'Cara Install Aplikasi HC Sewing';
+        subEl.textContent = 'Pasang di Layar Utama agar lebih cepat & Full Screen';
+        bodyEl.innerHTML = `
+          ${info.isInAppBrowser ? `
+            <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 leading-relaxed">
+              <b>⚠ Terdeteksi dibuka di browser dalam WhatsApp / Aplikasi lain:</b><br>
+              Ketuk titik tiga (<b>⋮</b>) di pojok kanan atas lalu pilih <b>Buka di Chrome</b> terlebih dahulu.
+            </div>
+          ` : ''}
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Buka link aplikasi ini menggunakan browser <b>Google Chrome</b>.
+              </p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Ketuk ikon <b>Titik Tiga (⋮)</b> di pojok kanan atas browser Chrome.
+              </p>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p class="text-xs sm:text-sm leading-relaxed">
+                Pilih <b>"Install App"</b> atau <b>"Tambahkan ke Layar Utama"</b> (<i>Add to Home screen</i>), lalu konfirmasi <b>Install</b>.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById('iosInstallModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInstallGuideModal() {
+      const modal = document.getElementById('iosInstallModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function dismissIosInstallBanner() {
+      const banner = document.getElementById('iosInstallBanner');
+      if (banner) banner.classList.add('hidden');
+      try {
+        sessionStorage.setItem('hc_sewing_ios_banner_dismissed', '1');
+      } catch (e) {}
+    }
+
+    async function copyCurrentAppUrl() {
+      const url = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          showToast('Link aplikasi disalin! Tempel di Safari (iPhone) atau Chrome.', 'success');
+          return;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Link aplikasi berhasil disalin!', 'success');
+      } catch (err) {
+        showToast('Salin alamat dari kolom URL browser Anda.', 'info');
+      }
+    }
+
+    let pwaInitialized = false;
+    async function initPwaSupport() {
+      if (pwaInitialized) return;
+      pwaInitialized = true;
+
+      const info = getDevicePwaInfo();
+
+      try {
+        // 1. Wajib set PNG apple-touch-icon secepat mungkin agar iOS Safari membacanya saat Add to Home Screen
+        applyIosAppleTouchIcon();
 
         const isStaticHost = (!IS_GAS && window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent'));
 
         let loadedExternalManifest = false;
-        if (isStaticHost) {
+        if (isStaticHost && !info.isIos) {
           try {
             const resp = await fetch('./manifest.json', { cache: 'no-store' });
             if (resp.ok) {
@@ -2103,30 +2364,33 @@
               loadedExternalManifest = true;
             }
           } catch (e) {
-            // Fallback ke manifest inline di bawah
-          }
-
-          if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-              .then((reg) => { reg.update(); })
-              .catch(() => {});
+            // Fallback ke manifest inline PNG di bawah
           }
         }
 
+        if (isStaticHost && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((reg) => { reg.update(); })
+            .catch(() => {});
+        }
+
+        // Di iOS (atau fallback), gunakan manifest berisi ikon PNG 192 & 512 (bukan SVG) agar 100% kompatibel dengan Safari
         if (!loadedExternalManifest) {
-          const iconPng = createHopLunLogoPng(512, true);
+          const iconPng192 = createHopLunLogoPng(192, true);
+          const iconPng512 = createHopLunLogoPng(512, true);
           const manifest = {
             name: 'Aplikasi HC Sewing',
             short_name: 'HC Sewing',
             description: 'Aplikasi Pengecekan HC Sewing, Approval & Report HR',
-            start_url: window.location.href,
+            start_url: isStaticHost ? '/' : window.location.href,
+            scope: isStaticHost ? '/' : undefined,
             display: 'standalone',
             orientation: 'portrait-primary',
             background_color: '#0F2537',
             theme_color: '#0F2537',
             icons: [
-              { src: iconPng, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-              { src: iconPng, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+              { src: iconPng192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: iconPng512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
             ]
           };
           const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -2139,6 +2403,33 @@
         // Abaikan jika browser/sandbox membatasi
       }
 
+      // 2. Tampilkan tombol "+ Install App" & banner khusus iPhone jika belum terinstal (bukan mode standalone)
+      if (!info.isStandalone) {
+        const btn = document.getElementById('btnInstallPwa');
+        if (info.isIos || info.isInAppBrowser) {
+          if (btn) btn.classList.remove('hidden');
+        }
+
+        if (info.isIos) {
+          let dismissed = false;
+          try {
+            dismissed = sessionStorage.getItem('hc_sewing_ios_banner_dismissed') === '1';
+          } catch (e) {}
+
+          const banner = document.getElementById('iosInstallBanner');
+          const bannerSub = document.getElementById('iosBannerSubtext');
+          if (banner && !dismissed) {
+            if (info.isInAppBrowser && bannerSub) {
+              bannerSub.innerHTML = 'Buka link ini di <b>Safari</b> dulu, lalu ketuk <b>Share (⬆️) → Tambahkan ke Layar Utama</b>.';
+            } else if (info.isChromeIos && bannerSub) {
+              bannerSub.innerHTML = 'Ketuk <b>Share (⬆️)</b> di pojok kanan atas → <b>Tambahkan ke Layar Utama</b> (atau buka di Safari).';
+            }
+            banner.classList.remove('hidden');
+          }
+        }
+      }
+
+      // 3. Listener native install prompt (Android Chrome / Desktop Edge & Chrome)
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         appState.deferredInstallPrompt = e;
@@ -2150,19 +2441,32 @@
         appState.deferredInstallPrompt = null;
         const btn = document.getElementById('btnInstallPwa');
         if (btn) btn.classList.add('hidden');
+        const banner = document.getElementById('iosInstallBanner');
+        if (banner) banner.classList.add('hidden');
         showToast('Aplikasi HC Sewing berhasil diinstal (Full Screen)!', 'success');
       });
     }
 
     async function promptInstallPwa() {
-      if (!appState.deferredInstallPrompt) return;
-      appState.deferredInstallPrompt.prompt();
-      const { outcome } = await appState.deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        appState.deferredInstallPrompt = null;
-        document.getElementById('btnInstallPwa').classList.add('hidden');
+      // Jika Android/Desktop mendukung prompt install langsung, jalankan prompt native
+      if (appState.deferredInstallPrompt) {
+        appState.deferredInstallPrompt.prompt();
+        const { outcome } = await appState.deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          appState.deferredInstallPrompt = null;
+          document.getElementById('btnInstallPwa').classList.add('hidden');
+        }
+        return;
       }
+
+      // Di iPhone (iOS) atau browser in-app (WhatsApp), tampilkan panduan visual install
+      openInstallGuideModal();
     }
+
+    // Jalankan inisialisasi ikon & PWA segera saat DOM siap (tidak menunggu gambar/font selesai)
+    document.addEventListener('DOMContentLoaded', () => {
+      initPwaSupport();
+    });
 
     window.onload = function () {
       initPwaSupport();
